@@ -1,0 +1,587 @@
+'use strict';
+/* Station maintenance field app. Talks directly to Supabase; access is enforced by row-level security. */
+const SUPABASE_URL = 'https://ntvpfcbmcpdozqyxplpp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_0tHdaIDlw-EJxwCQCuSu9w_e2hcOKDM'; // publishable key: safe to ship in a web page
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* ---------- Text (Greek / English) ---------- */
+const TXT = {
+  el: {
+    app: 'Συντήρηση Σταθμών', back: 'Πίσω', save: 'Αποθήκευση', saving: 'Αποθήκευση…', cancel: 'Ακύρωση', saved: 'Αποθηκεύτηκε ✓',
+    stations: 'Σταθμοί', searchPh: 'Αναζήτηση σταθμού ή σειριακού…', analysers: 'αναλυτές', analyser: 'αναλυτής',
+    openAlarms: 'ανοιχτά προβλήματα', openAlarm: 'ανοιχτό πρόβλημα', toCheck: 'προς έλεγχο', noResults: 'Δεν βρέθηκε τίποτα.',
+    serialsFound: 'Αναλυτές με αυτό το σειριακό', addAnalyser: 'Προσθήκη αναλυτή', noAnalysers: 'Δεν υπάρχουν αναλυτές σε αυτόν τον σταθμό.',
+    serial: 'Σειριακός αριθμός', noSerial: 'Χωρίς σειριακό', model: 'Μοντέλο', status: 'Κατάσταση', station: 'Σταθμός',
+    since: 'Στον σταθμό από', purchase: 'Ημερομηνία αγοράς', notes: 'Σημειώσεις', notSet: '—',
+    reportProblem: 'Αναφορά προβλήματος', logWork: 'Καταγραφή εργασίας', edit: 'Αλλαγή στοιχείων', move: 'Μεταφορά / αφαίρεση',
+    checkTitle: 'Χρειάζεται έλεγχος', checkText: 'Ο σειριακός αριθμός ή η κατάσταση δεν έχουν επιβεβαιωθεί.', checkBtn: 'Έλεγχος και διόρθωση',
+    problemOpen: 'Ανοιχτό πρόβλημα', fixBtn: 'Καταγραφή επισκευής', history: 'Ιστορικό', noHistory: 'Δεν υπάρχει ακόμα ιστορικό.',
+    evAlarm: 'Πρόβλημα', evMaint: 'Εργασία', evIn: 'Τοποθετήθηκε στον σταθμό', evOut: 'Αφαιρέθηκε από τον σταθμό',
+    found: 'Τι βρέθηκε', done: 'Τι έγινε', by: 'Από', cause: 'Αιτία', solution: 'Λύση', nextService: 'Επόμενη συντήρηση',
+    st_unconfirmed: 'Προς έλεγχο', st_operational: 'Λειτουργεί', st_faulty: 'Βλάβη', st_under_repair: 'Σε επισκευή', st_spare: 'Εφεδρικός', st_retired: 'Αποσυρμένος',
+    al_open: 'Ανοιχτό', al_investigating: 'Σε διερεύνηση', al_resolved: 'Λύθηκε',
+    wt_repair: 'Επισκευή', wt_preventive: 'Προληπτική', wt_calibration: 'Βαθμονόμηση', wt_inspection: 'Έλεγχος',
+    editTitle: 'Αλλαγή στοιχείων αναλυτή', serialHelp: 'Γράψτε τον αριθμό όπως φαίνεται στην ετικέτα της συσκευής.',
+    addTitle: 'Νέος αναλυτής στον σταθμό', installedOn: 'Ημερομηνία τοποθέτησης',
+    alarmTitle: 'Αναφορά προβλήματος', alarmMsg: 'Τι δείχνει η συσκευή / ποιο είναι το πρόβλημα;', alarmMsgPh: 'π.χ. Zero drift, χαμηλή ροή δείγματος…',
+    alarmCode: 'Κωδικός σφάλματος', optional: 'προαιρετικό', alarmWhen: 'Πότε ξεκίνησε;', alarmMore: 'Περισσότερες λεπτομέρειες',
+    markFaulty: 'Η συσκευή δεν λειτουργεί σωστά (σήμανση «Βλάβη»)',
+    maintTitle: 'Καταγραφή εργασίας', forProblem: 'Για το πρόβλημα', workDate: 'Ημερομηνία εργασίας', workType: 'Είδος εργασίας',
+    whatFound: 'Τι βρήκατε;', whatFoundPh: 'π.χ. βουλωμένο φίλτρο', whatDone: 'Τι κάνατε;', whatDonePh: 'π.χ. αλλαγή φίλτρου, βαθμονόμηση μηδενός',
+    solved: 'Το πρόβλημα λύθηκε', worksNow: 'Η συσκευή λειτουργεί κανονικά τώρα', nextServiceQ: 'Επόμενη συντήρηση',
+    moveTitle: 'Μεταφορά ή αφαίρεση αναλυτή', moveWhere: 'Πού πηγαίνει;', toStorage: 'Εκτός σταθμού (αποθήκη / συνεργείο)', moveDate: 'Ημερομηνία',
+    whyOut: 'Γιατί βγαίνει;', current: 'τρέχων',
+    login: 'Σύνδεση', email: 'Email', password: 'Κωδικός', showPw: 'Εμφάνιση κωδικού', loginBtn: 'Είσοδος',
+    noAccount: 'Δεν έχετε λογαριασμό; Δημιουργία', haveAccount: 'Έχετε ήδη λογαριασμό; Σύνδεση', forgot: 'Ξεχάσατε τον κωδικό;',
+    signup: 'Νέος λογαριασμός', fullName: 'Ονοματεπώνυμο', pwHelp: 'Τουλάχιστον 8 χαρακτήρες.', signupBtn: 'Δημιουργία λογαριασμού',
+    checkEmail: 'Σας στείλαμε email. Πατήστε τον σύνδεσμο μέσα στο email και μετά ζητήστε από τον διαχειριστή να εγκρίνει τον λογαριασμό σας.',
+    resetTitle: 'Νέος κωδικός', resetSend: 'Αποστολή συνδέσμου', resetSent: 'Αν το email υπάρχει, θα λάβετε σύνδεσμο για νέο κωδικό.',
+    newPw: 'Νέος κωδικός', pwChanged: 'Ο κωδικός άλλαξε.',
+    pendingTitle: 'Αναμονή έγκρισης', pendingText: 'Ο λογαριασμός σας δημιουργήθηκε. Ο διαχειριστής πρέπει να τον εγκρίνει πριν τον χρησιμοποιήσετε.', refresh: 'Έλεγχος ξανά',
+    logout: 'Αποσύνδεση', admin: 'Διαχείριση', home: 'Αρχική',
+    team: 'Ομάδα', waiting: 'Περιμένουν έγκριση', approve: 'Έγκριση', reject: 'Απόρριψη', makeAdmin: 'Κάνε διαχειριστή', makeTech: 'Κάνε τεχνικό',
+    deactivate: 'Απενεργοποίηση', activate: 'Ενεργοποίηση', inactive: 'ανενεργός', role_admin: 'Διαχειριστής', role_technician: 'Τεχνικός', you: 'εσείς',
+    addStation: 'Νέος σταθμός', stationCode: 'Κωδικός σταθμού', stationName: 'Όνομα', stationLoc: 'Περιοχή', models: 'Μοντέλα αναλυτών',
+    family: 'Οικογένεια', modelName: 'Όνομα μοντέλου', addModel: 'Νέο μοντέλο', confirmReject: 'Σίγουρα; Πατήστε ξανά για επιβεβαίωση.',
+    errSerialDup: 'Αυτός ο σειριακός αριθμός υπάρχει ήδη σε άλλον αναλυτή.', errRequired: 'Συμπληρώστε τα πεδία με αστερίσκο (*).',
+    errLogin: 'Λάθος email ή κωδικός.', errNotConfirmed: 'Δεν έχετε επιβεβαιώσει το email σας. Ανοίξτε το email και πατήστε τον σύνδεσμο.',
+    errNet: 'Δεν υπάρχει σύνδεση στο internet. Δοκιμάστε ξανά.', errGeneric: 'Κάτι πήγε στραβά', errPerm: 'Δεν έχετε δικαίωμα για αυτή την ενέργεια.',
+    notFound: 'Δεν βρέθηκε.', nothingToCheck: 'Όλοι οι αναλυτές είναι ελεγμένοι.'
+  },
+  en: {
+    app: 'Station Maintenance', back: 'Back', save: 'Save', saving: 'Saving…', cancel: 'Cancel', saved: 'Saved ✓',
+    stations: 'Stations', searchPh: 'Search station or serial number…', analysers: 'analysers', analyser: 'analyser',
+    openAlarms: 'open problems', openAlarm: 'open problem', toCheck: 'to check', noResults: 'Nothing found.',
+    serialsFound: 'Analysers with this serial', addAnalyser: 'Add analyser', noAnalysers: 'No analysers at this station.',
+    serial: 'Serial number', noSerial: 'No serial', model: 'Model', status: 'Status', station: 'Station',
+    since: 'At station since', purchase: 'Purchase date', notes: 'Notes', notSet: '—',
+    reportProblem: 'Report a problem', logWork: 'Log work', edit: 'Edit details', move: 'Move / remove',
+    checkTitle: 'Needs checking', checkText: 'The serial number or status has not been confirmed.', checkBtn: 'Check and correct',
+    problemOpen: 'Open problem', fixBtn: 'Log the repair', history: 'History', noHistory: 'No history yet.',
+    evAlarm: 'Problem', evMaint: 'Work', evIn: 'Installed at station', evOut: 'Removed from station',
+    found: 'Found', done: 'Done', by: 'By', cause: 'Cause', solution: 'Solution', nextService: 'Next service',
+    st_unconfirmed: 'To check', st_operational: 'Working', st_faulty: 'Faulty', st_under_repair: 'Under repair', st_spare: 'Spare', st_retired: 'Retired',
+    al_open: 'Open', al_investigating: 'Investigating', al_resolved: 'Resolved',
+    wt_repair: 'Repair', wt_preventive: 'Preventive', wt_calibration: 'Calibration', wt_inspection: 'Inspection',
+    editTitle: 'Edit analyser', serialHelp: 'Type the number exactly as it appears on the device label.',
+    addTitle: 'New analyser at station', installedOn: 'Installation date',
+    alarmTitle: 'Report a problem', alarmMsg: 'What does the device show / what is wrong?', alarmMsgPh: 'e.g. zero drift, low sample flow…',
+    alarmCode: 'Error code', optional: 'optional', alarmWhen: 'When did it start?', alarmMore: 'More details',
+    markFaulty: 'The device is not working properly (mark as “Faulty”)',
+    maintTitle: 'Log work', forProblem: 'For the problem', workDate: 'Date of work', workType: 'Type of work',
+    whatFound: 'What did you find?', whatFoundPh: 'e.g. clogged filter', whatDone: 'What did you do?', whatDonePh: 'e.g. replaced filter, zero calibration',
+    solved: 'The problem is solved', worksNow: 'The device works normally now', nextServiceQ: 'Next service',
+    moveTitle: 'Move or remove analyser', moveWhere: 'Where is it going?', toStorage: 'Out of station (storage / workshop)', moveDate: 'Date',
+    whyOut: 'Why is it removed?', current: 'current',
+    login: 'Sign in', email: 'Email', password: 'Password', showPw: 'Show password', loginBtn: 'Sign in',
+    noAccount: 'No account? Create one', haveAccount: 'Already have an account? Sign in', forgot: 'Forgot password?',
+    signup: 'New account', fullName: 'Full name', pwHelp: 'At least 8 characters.', signupBtn: 'Create account',
+    checkEmail: 'We sent you an email. Tap the link in it, then ask the admin to approve your account.',
+    resetTitle: 'New password', resetSend: 'Send link', resetSent: 'If the email exists, you will receive a link to set a new password.',
+    newPw: 'New password', pwChanged: 'Password changed.',
+    pendingTitle: 'Waiting for approval', pendingText: 'Your account was created. The admin must approve it before you can use the app.', refresh: 'Check again',
+    logout: 'Sign out', admin: 'Admin', home: 'Home',
+    team: 'Team', waiting: 'Waiting for approval', approve: 'Approve', reject: 'Reject', makeAdmin: 'Make admin', makeTech: 'Make technician',
+    deactivate: 'Deactivate', activate: 'Activate', inactive: 'inactive', role_admin: 'Admin', role_technician: 'Technician', you: 'you',
+    addStation: 'New station', stationCode: 'Station code', stationName: 'Name', stationLoc: 'Area', models: 'Analyser models',
+    family: 'Family', modelName: 'Model name', addModel: 'New model', confirmReject: 'Are you sure? Tap again to confirm.',
+    errSerialDup: 'This serial number already belongs to another analyser.', errRequired: 'Fill in the fields marked with an asterisk (*).',
+    errLogin: 'Wrong email or password.', errNotConfirmed: 'Your email is not confirmed yet. Open the email and tap the link.',
+    errNet: 'No internet connection. Please try again.', errGeneric: 'Something went wrong', errPerm: 'You are not allowed to do this.',
+    notFound: 'Not found.', nothingToCheck: 'All analysers are checked.'
+  }
+};
+let lang = 'el';
+try { lang = localStorage.getItem('lang') || 'el'; } catch (e) {}
+const t = k => (TXT[lang] && TXT[lang][k]) || TXT.el[k] || k;
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const STATUSES = ['operational', 'faulty', 'under_repair', 'spare', 'retired', 'unconfirmed'];
+const WORK = ['repair', 'preventive', 'calibration', 'inspection'];
+const FAMILIES = ['APNA', 'APMA', 'APSA', 'APOA', 'APDA'];
+const isPlaceholder = s => !s || /^x{3,}\d*$/i.test(s.trim());
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const nowLocal = () => { const d = new Date(); return `${today()}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const fmtDate = v => v ? new Date(v.length === 10 ? v + 'T12:00' : v).toLocaleDateString(lang === 'el' ? 'el-GR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : t('notSet');
+const fmtTime = v => v ? new Date(v).toLocaleString(lang === 'el' ? 'el-GR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : t('notSet');
+const chip = st => `<span class="chip s-${esc(st)}">${esc(t('st_' + st))}</span>`;
+const serialText = s => isPlaceholder(s) ? `<span class="chip c-warn">${t('noSerial')}</span>` : esc(s);
+const opt = (name, value, label, checked, type = 'radio') => `<label class="opt"><input type="${type}" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''}><span>${esc(label)}</span></label>`;
+const backLink = href => `<a class="back" href="${href}">← ${t('back')}</a>`;
+
+function toast(msg, bad) {
+  const el = $('#toast'); el.textContent = msg; el.className = 'toast' + (bad ? ' bad' : ''); el.hidden = false;
+  clearTimeout(toast.h); toast.h = setTimeout(() => { el.hidden = true; }, bad ? 6000 : 2500);
+}
+function errText(e) {
+  if (!e) return t('errGeneric');
+  if (e.friendly) return e.message;
+  if (!navigator.onLine || /fetch|network/i.test(e.message || '')) return t('errNet');
+  if (e.code === '23505') return /serial/.test(e.message || '') ? t('errSerialDup') : t('errGeneric') + ': ' + e.message;
+  if (e.code === '42501') return t('errPerm');
+  return t('errGeneric') + (e.message ? ': ' + e.message : '');
+}
+async function q(promise) { const { data, error } = await promise; if (error) throw error; return data; }
+function formErr(form, msg) {
+  let box = form.querySelector('.err');
+  if (!box) { box = document.createElement('div'); box.className = 'err'; box.setAttribute('role', 'alert'); form.prepend(box); }
+  box.textContent = msg; box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+/* Runs a save handler with a busy button and friendly errors. */
+async function submitting(form, fn) {
+  const btn = form.querySelector('button[type=submit]'); const label = btn.textContent;
+  btn.disabled = true; btn.textContent = t('saving');
+  try { await fn(); } catch (e) { console.error(e); formErr(form, errText(e)); btn.disabled = false; btn.textContent = label; }
+}
+const val = (form, name) => (form.elements[name]?.value ?? '').trim();
+
+/* ---------- Session / current user ---------- */
+let me = null;            // team_members row of the signed-in user
+let recovering = false;   // true while the user is setting a new password from an email link
+
+async function loadMe() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { me = null; return; }
+  const { data } = await sb.from('team_members').select('*').eq('user_id', session.user.id).maybeSingle();
+  me = data || { user_id: session.user.id, active: false, full_name: session.user.email, email: session.user.email, role: 'technician' };
+}
+
+function renderMenu() {
+  const btn = $('#menuBtn'), menu = $('#menu');
+  btn.hidden = !me; menu.hidden = true;
+  if (!me) return;
+  menu.innerHTML = `<div class="who">${esc(me.full_name)} · ${esc(t('role_' + me.role))}</div>
+    <a href="#">${t('home')}</a>${me.role === 'admin' && me.active ? `<a href="#admin">${t('admin')}</a>` : ''}
+    <button type="button" data-act="logout">${t('logout')}</button>`;
+}
+$('#menuBtn').onclick = () => { $('#menu').hidden = !$('#menu').hidden; };
+$('#lang').onclick = () => {
+  lang = lang === 'el' ? 'en' : 'el';
+  try { localStorage.setItem('lang', lang); } catch (e) {}
+  applyLang(); route();
+};
+function applyLang() {
+  document.documentElement.lang = lang; $('#lang').textContent = lang === 'el' ? 'EN' : 'ΕΛ';
+  $('#brand').textContent = t('app'); document.title = t('app'); renderMenu();
+}
+document.addEventListener('click', async e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'logout') { await sb.auth.signOut(); me = null; location.hash = ''; boot(); }
+  if (a.dataset.act === 'refresh') boot();
+});
+document.addEventListener('click', e => { if (e.target.closest('#menu a')) $('#menu').hidden = true; });
+
+/* ---------- Router ---------- */
+const routes = [
+  [/^$/, viewHome],
+  [/^s\/([\w-]+)$/, viewStation],
+  [/^s\/([\w-]+)\/add$/, viewAddInstrument],
+  [/^i\/([\w-]+)$/, viewInstrument],
+  [/^i\/([\w-]+)\/edit$/, viewEditInstrument],
+  [/^i\/([\w-]+)\/alarm$/, viewAlarmForm],
+  [/^i\/([\w-]+)\/work(?:\/([\w-]+))?$/, viewWorkForm],
+  [/^i\/([\w-]+)\/move$/, viewMove],
+  [/^admin$/, viewAdmin]
+];
+async function route() {
+  window.scrollTo(0, 0);
+  if (recovering) return viewNewPassword();
+  if (!me) return viewLogin();
+  if (!me.active) return viewPending();
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  for (const [re, fn] of routes) {
+    const m = h.match(re);
+    if (m) {
+      app.innerHTML = '<p class="loading">…</p>';
+      try { await fn(...m.slice(1)); } catch (e) { console.error(e); app.innerHTML = `${backLink('#')}<div class="err">${esc(errText(e))}</div>`; }
+      return;
+    }
+  }
+  location.hash = '';
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- Data ---------- */
+// All analysers currently in a station, with model + station.
+async function loadPlacements() {
+  return q(sb.from('station_assignments')
+    .select('id, station_id, installed_on, instrument:instruments(id, serial_number, status, model:instrument_models(id, family, model_name))')
+    .is('removed_on', null));
+}
+async function loadOpenAlarms() {
+  return q(sb.from('alarm_incidents').select('id, instrument_id').neq('status', 'resolved'));
+}
+const byFamily = (a, b) => FAMILIES.indexOf(a.instrument.model.family) - FAMILIES.indexOf(b.instrument.model.family);
+
+/* ---------- Views: stations ---------- */
+async function viewHome() {
+  const [stations, placements, alarms] = await Promise.all([q(sb.from('stations').select('*').order('code')), loadPlacements(), loadOpenAlarms()]);
+  const alarmSet = new Set(alarms.map(a => a.instrument_id));
+  const per = id => placements.filter(p => p.station_id === id);
+  const stationCard = s => {
+    const ps = per(s.id), nA = ps.filter(p => alarmSet.has(p.instrument.id)).length, nC = ps.filter(p => p.instrument.status === 'unconfirmed' || isPlaceholder(p.instrument.serial_number)).length;
+    return `<a class="card" href="#s/${s.id}"><span class="main"><span class="t1">${esc(s.name)}</span>
+      <span class="t2">${esc(s.location || '')} · ${ps.length} ${ps.length === 1 ? t('analyser') : t('analysers')}</span>
+      ${nA || nC ? `<span class="badges">${nA ? `<span class="chip c-alarm">⚠ ${nA} ${nA === 1 ? t('openAlarm') : t('openAlarms')}</span>` : ''}${nC ? `<span class="chip c-warn">${nC} ${t('toCheck')}</span>` : ''}</span>` : ''}
+      </span><span class="go">›</span></a>`;
+  };
+  app.innerHTML = `<h1>${t('stations')}</h1>
+    <input class="search" id="search" type="search" placeholder="${esc(t('searchPh'))}" autocomplete="off">
+    <div id="hits"></div><div class="list" id="slist"></div>`;
+  const draw = () => {
+    const s = $('#search').value.trim().toLowerCase();
+    const st = stations.filter(x => !s || [x.code, x.name, x.location].some(v => (v || '').toLowerCase().includes(s)));
+    $('#slist').innerHTML = st.map(stationCard).join('') || (s ? '' : `<p class="empty">${t('noResults')}</p>`);
+    const hits = s.length >= 2 ? placements.filter(p => !isPlaceholder(p.instrument.serial_number) && p.instrument.serial_number.toLowerCase().includes(s)) : [];
+    $('#hits').innerHTML = hits.length ? `<h2>${t('serialsFound')}</h2><div class="list" style="margin-bottom:20px">${hits.map(p => instCard(p, alarmSet, stations.find(x => x.id === p.station_id))).join('')}</div>`
+      : (s && !st.length ? `<p class="empty">${t('noResults')}</p>` : '');
+  };
+  $('#search').oninput = draw; draw();
+}
+function instCard(p, alarmSet, station) {
+  const i = p.instrument;
+  return `<a class="card" href="#i/${i.id}"><span class="fam">${esc(i.model.family)}</span><span class="main">
+    <span class="t1">${serialText(i.serial_number)}</span>
+    <span class="t2">${esc(station ? station.name : i.model.model_name)}</span>
+    <span class="badges">${chip(i.status)}${alarmSet.has(i.id) ? `<span class="chip c-alarm">⚠ ${t('openAlarm')}</span>` : ''}</span>
+    </span><span class="go">›</span></a>`;
+}
+async function viewStation(id) {
+  const [station, placements, alarms] = await Promise.all([q(sb.from('stations').select('*').eq('id', id).maybeSingle()), loadPlacements(), loadOpenAlarms()]);
+  if (!station) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
+  const alarmSet = new Set(alarms.map(a => a.instrument_id));
+  const ps = placements.filter(p => p.station_id === id).sort(byFamily);
+  app.innerHTML = `${backLink('#')}<h1>${esc(station.name)}</h1><p class="sub">${esc(station.location || '')}${station.code !== station.name ? ' · ' + esc(station.code) : ''}</p>
+    <div class="list">${ps.map(p => instCard({ ...p, instrument: p.instrument }, alarmSet, { name: p.instrument.model.model_name })).join('') || `<p class="empty">${t('noAnalysers')}</p>`}</div>
+    <div class="actions"><a class="btn light wide" href="#s/${id}/add"><span class="ic">＋</span>${t('addAnalyser')}</a></div>`;
+}
+
+/* ---------- Views: one analyser ---------- */
+async function loadInstrument(id) {
+  const [inst, placements] = await Promise.all([
+    q(sb.from('instruments').select('*, model:instrument_models(id, family, model_name)').eq('id', id).maybeSingle()),
+    q(sb.from('station_assignments').select('*, station:stations(id, name, code)').eq('instrument_id', id).order('installed_on', { ascending: false, nullsFirst: false }))
+  ]);
+  return { inst, placements, current: placements.find(p => !p.removed_on) };
+}
+async function viewInstrument(id) {
+  const [{ inst, placements, current }, alarms, works, team] = await Promise.all([
+    loadInstrument(id),
+    q(sb.from('alarm_incidents').select('*').eq('instrument_id', id).order('started_at', { ascending: false })),
+    q(sb.from('maintenance_records').select('*').eq('instrument_id', id).order('performed_on', { ascending: false })),
+    q(sb.from('team_members').select('user_id, full_name'))
+  ]);
+  if (!inst) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
+  const who = uid => (team.find(m => m.user_id === uid) || {}).full_name || '';
+  const open = alarms.filter(a => a.status !== 'resolved');
+  const needsCheck = inst.status === 'unconfirmed' || isPlaceholder(inst.serial_number);
+  const events = [
+    ...alarms.map(a => ({ d: a.started_at, html: `<div class="ev alarm"><div class="h"><span>⚠ ${t('evAlarm')}: ${esc(a.alarm_message)}</span><span class="d">${fmtTime(a.started_at)}</span></div>
+      <p>${a.alarm_code ? `<b>#</b> ${esc(a.alarm_code)} · ` : ''}${esc(t('al_' + a.status))}${a.reported_by ? ` · ${t('by')}: ${esc(who(a.reported_by))}` : ''}</p>
+      ${a.problem_description ? `<p>${esc(a.problem_description)}</p>` : ''}${a.root_cause ? `<p><b>${t('cause')}:</b> ${esc(a.root_cause)}</p>` : ''}${a.solution ? `<p><b>${t('solution')}:</b> ${esc(a.solution)}</p>` : ''}</div>` })),
+    ...works.map(w => ({ d: w.performed_on + 'T23:59', html: `<div class="ev maint"><div class="h"><span>🔧 ${esc(t('wt_' + w.work_type))}</span><span class="d">${fmtDate(w.performed_on)}</span></div>
+      ${w.findings ? `<p><b>${t('found')}:</b> ${esc(w.findings)}</p>` : ''}<p><b>${t('done')}:</b> ${esc(w.work_performed)}</p>
+      <p><b>${t('by')}:</b> ${esc(w.technician_name)}${w.next_service_on ? ` · <b>${t('nextService')}:</b> ${fmtDate(w.next_service_on)}` : ''}</p>${w.notes ? `<p>${esc(w.notes)}</p>` : ''}</div>` })),
+    ...placements.flatMap(p => [
+      p.installed_on && { d: p.installed_on + 'T00:00', html: `<div class="ev move"><div class="h"><span>📍 ${t('evIn')}: ${esc(p.station.name)}</span><span class="d">${fmtDate(p.installed_on)}</span></div></div>` },
+      p.removed_on && { d: p.removed_on + 'T00:01', html: `<div class="ev move"><div class="h"><span>📤 ${t('evOut')}: ${esc(p.station.name)}</span><span class="d">${fmtDate(p.removed_on)}</span></div></div>` }
+    ].filter(Boolean))
+  ].sort((a, b) => (b.d || '').localeCompare(a.d || ''));
+
+  app.innerHTML = `${backLink(current ? '#s/' + current.station.id : '#')}
+    <div class="row"><span class="fam">${esc(inst.model.family)}</span><div class="grow"><h1>${serialText(inst.serial_number)}</h1>
+    <p class="sub" style="margin:0">${esc(current ? current.station.name : t('toStorage'))}</p></div></div>
+    ${open.map(a => `<div class="banner alarm"><b>⚠ ${t('problemOpen')}: ${esc(a.alarm_message)}</b>${fmtTime(a.started_at)}
+      <a class="btn red" href="#i/${id}/work/${a.id}">🔧 ${t('fixBtn')}</a></div>`).join('')}
+    ${needsCheck && !open.length ? `<div class="banner warn"><b>${t('checkTitle')}</b>${t('checkText')}<a class="btn" href="#i/${id}/edit">${t('checkBtn')}</a></div>` : ''}
+    <div class="actions">
+      <a class="btn red" href="#i/${id}/alarm"><span class="ic">⚠</span>${t('reportProblem')}</a>
+      <a class="btn" href="#i/${id}/work"><span class="ic">🔧</span>${t('logWork')}</a>
+    </div>
+    <div class="panel"><dl class="facts">
+      <dt>${t('status')}</dt><dd>${chip(inst.status)}</dd>
+      <dt>${t('serial')}</dt><dd>${serialText(inst.serial_number)}</dd>
+      <dt>${t('model')}</dt><dd>${esc(inst.model.model_name)}</dd>
+      <dt>${t('station')}</dt><dd>${esc(current ? current.station.name : t('toStorage'))}</dd>
+      <dt>${t('since')}</dt><dd>${current ? fmtDate(current.installed_on) : t('notSet')}</dd>
+      <dt>${t('purchase')}</dt><dd>${fmtDate(inst.purchase_date)}</dd>
+      ${inst.notes ? `<dt>${t('notes')}</dt><dd>${esc(inst.notes)}</dd>` : ''}
+    </dl></div>
+    <div class="actions"><a class="btn light" href="#i/${id}/edit">✏️ ${t('edit')}</a><a class="btn light" href="#i/${id}/move">🚚 ${t('move')}</a></div>
+    <h2>${t('history')}</h2><div class="hist">${events.map(e => e.html).join('') || `<p class="empty">${t('noHistory')}</p>`}</div>`;
+}
+
+/* ---------- Forms ---------- */
+async function modelOptions(selected) {
+  const models = await q(sb.from('instrument_models').select('*').order('family'));
+  models.sort((a, b) => FAMILIES.indexOf(a.family) - FAMILIES.indexOf(b.family));
+  return `<div class="opts">${models.map(m => opt('model_id', m.id, m.family + (/(unconfirmed)/.test(m.model_name) ? '' : ' · ' + m.model_name), m.id === selected)).join('')}</div>`;
+}
+const statusOptions = sel => `<div class="opts">${STATUSES.map(s => opt('status', s, t('st_' + s), s === sel)).join('')}</div>`;
+
+async function viewEditInstrument(id) {
+  const { inst } = await loadInstrument(id);
+  if (!inst) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
+  app.innerHTML = `${backLink('#i/' + id)}<h1>${t('editTitle')}</h1>
+    <form id="f" novalidate>
+      <label class="f">${t('serial')} *<small>${t('serialHelp')}</small>
+        <input type="text" name="serial" value="${isPlaceholder(inst.serial_number) ? '' : esc(inst.serial_number)}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <div class="f"><label class="f">${t('status')} *</label>${statusOptions(inst.status === 'unconfirmed' ? '' : inst.status)}</div>
+      <div class="f"><label class="f">${t('model')} *</label>${await modelOptions(inst.model_id)}</div>
+      <label class="f">${t('purchase')} <small>${t('optional')}</small><input type="date" name="purchase" value="${esc(inst.purchase_date || '')}"></label>
+      <label class="f">${t('notes')} <small>${t('optional')}</small><textarea name="notes">${esc(inst.notes || '')}</textarea></label>
+      <button class="btn green" type="submit">${t('save')}</button><a class="btn light" href="#i/${id}">${t('cancel')}</a>
+    </form>`;
+  $('#f').onsubmit = e => {
+    e.preventDefault(); const f = e.target;
+    const serial = val(f, 'serial'), status = f.elements.status.value, model = f.elements.model_id.value;
+    if (!serial || !status || !model) return formErr(f, t('errRequired'));
+    submitting(f, async () => {
+      await q(sb.from('instruments').update({ serial_number: serial, status, model_id: model, purchase_date: val(f, 'purchase') || null, notes: val(f, 'notes') || null }).eq('id', id));
+      toast(t('saved')); location.hash = 'i/' + id;
+    });
+  };
+}
+
+async function viewAddInstrument(stationId) {
+  const station = await q(sb.from('stations').select('*').eq('id', stationId).maybeSingle());
+  if (!station) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
+  app.innerHTML = `${backLink('#s/' + stationId)}<h1>${t('addTitle')}</h1><p class="sub">${esc(station.name)}</p>
+    <form id="f" novalidate>
+      <div class="f"><label class="f">${t('model')} *</label>${await modelOptions(null)}</div>
+      <label class="f">${t('serial')} *<small>${t('serialHelp')}</small><input type="text" name="serial" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <div class="f"><label class="f">${t('status')} *</label>${statusOptions('operational')}</div>
+      <label class="f">${t('installedOn')} *<input type="date" name="installed" value="${today()}"></label>
+      <label class="f">${t('notes')} <small>${t('optional')}</small><textarea name="notes"></textarea></label>
+      <button class="btn green" type="submit">${t('save')}</button><a class="btn light" href="#s/${stationId}">${t('cancel')}</a>
+    </form>`;
+  $('#f').onsubmit = e => {
+    e.preventDefault(); const f = e.target;
+    const serial = val(f, 'serial'), status = f.elements.status.value, model = f.elements.model_id.value, installed = val(f, 'installed');
+    if (!serial || !status || !model || !installed) return formErr(f, t('errRequired'));
+    submitting(f, async () => {
+      const newId = await q(sb.rpc('add_instrument_to_station', { p_station_id: stationId, p_model_id: model, p_serial: serial, p_status: status, p_installed_on: installed, p_notes: val(f, 'notes') || null }));
+      toast(t('saved')); location.hash = 'i/' + newId;
+    });
+  };
+}
+
+async function viewAlarmForm(id) {
+  const { inst, current } = await loadInstrument(id);
+  if (!inst) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
+  app.innerHTML = `${backLink('#i/' + id)}<h1>${t('alarmTitle')}</h1><p class="sub">${esc(inst.model.family)} · ${isPlaceholder(inst.serial_number) ? '' : esc(inst.serial_number) + ' · '}${esc(current ? current.station.name : '')}</p>
+    <form id="f" novalidate>
+      <label class="f">${t('alarmMsg')} *<textarea name="msg" placeholder="${esc(t('alarmMsgPh'))}"></textarea></label>
+      <label class="f">${t('alarmCode')} <small>${t('optional')}</small><input type="text" name="code" autocomplete="off"></label>
+      <label class="f">${t('alarmWhen')} *<input type="datetime-local" name="when" value="${nowLocal()}"></label>
+      <label class="f">${t('alarmMore')} <small>${t('optional')}</small><textarea name="desc"></textarea></label>
+      <label class="check"><input type="checkbox" name="faulty" checked>${t('markFaulty')}</label>
+      <button class="btn red" type="submit">⚠ ${t('save')}</button><a class="btn light" href="#i/${id}">${t('cancel')}</a>
+    </form>`;
+  $('#f').onsubmit = e => {
+    e.preventDefault(); const f = e.target;
+    const msg = val(f, 'msg'), when = val(f, 'when');
+    if (!msg || !when) return formErr(f, t('errRequired'));
+    submitting(f, async () => {
+      await q(sb.from('alarm_incidents').insert({ instrument_id: id, alarm_message: msg, alarm_code: val(f, 'code') || null, started_at: new Date(when).toISOString(), problem_description: val(f, 'desc') || null, reported_by: me.user_id }));
+      if (f.elements.faulty.checked) await q(sb.from('instruments').update({ status: 'faulty' }).eq('id', id));
+      toast(t('saved')); location.hash = 'i/' + id;
+    });
+  };
+}
+
+async function viewWorkForm(id, alarmId) {
+  const [{ inst, current }, alarm] = await Promise.all([loadInstrument(id), alarmId ? q(sb.from('alarm_incidents').select('*').eq('id', alarmId).maybeSingle()) : null]);
+  if (!inst) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
+  const openAlarms = alarm ? [] : await q(sb.from('alarm_incidents').select('id, alarm_message, started_at').eq('instrument_id', id).neq('status', 'resolved'));
+  if (!alarm && openAlarms.length === 1) { location.replace('#i/' + id + '/work/' + openAlarms[0].id); return; }
+  app.innerHTML = `${backLink('#i/' + id)}<h1>${t('maintTitle')}</h1><p class="sub">${esc(inst.model.family)} · ${isPlaceholder(inst.serial_number) ? '' : esc(inst.serial_number) + ' · '}${esc(current ? current.station.name : '')}</p>
+    ${alarm ? `<div class="banner alarm"><b>${t('forProblem')}:</b>${esc(alarm.alarm_message)} · ${fmtTime(alarm.started_at)}</div>` : ''}
+    <form id="f" novalidate>
+      ${openAlarms.length > 1 ? `<div class="f"><label class="f">${t('forProblem')}</label><div class="opts one">${opt('alarm', '', '—', true)}${openAlarms.map(a => opt('alarm', a.id, a.alarm_message + ' · ' + fmtDate(a.started_at), false)).join('')}</div></div>` : ''}
+      <div class="f"><label class="f">${t('workType')} *</label><div class="opts">${WORK.map(w => opt('type', w, t('wt_' + w), w === (alarm ? 'repair' : ''))).join('')}</div></div>
+      <label class="f">${t('whatFound')} <small>${t('optional')}</small><textarea name="findings" placeholder="${esc(t('whatFoundPh'))}"></textarea></label>
+      <label class="f">${t('whatDone')} *<textarea name="work" placeholder="${esc(t('whatDonePh'))}"></textarea></label>
+      <label class="f">${t('workDate')} *<input type="date" name="date" value="${today()}"></label>
+      ${alarm || openAlarms.length > 1 ? `<label class="check"><input type="checkbox" name="solved" checked>${t('solved')}</label>` : ''}
+      <label class="check"><input type="checkbox" name="works"${inst.status === 'operational' || alarm ? ' checked' : ''}>${t('worksNow')}</label>
+      <label class="f">${t('nextServiceQ')} <small>${t('optional')}</small><input type="date" name="next"></label>
+      <label class="f">${t('notes')} <small>${t('optional')}</small><textarea name="notes"></textarea></label>
+      <button class="btn green" type="submit">🔧 ${t('save')}</button><a class="btn light" href="#i/${id}">${t('cancel')}</a>
+    </form>`;
+  $('#f').onsubmit = e => {
+    e.preventDefault(); const f = e.target;
+    const type = f.elements.type.value, work = val(f, 'work'), date = val(f, 'date');
+    if (!type || !work || !date) return formErr(f, t('errRequired'));
+    const linked = alarm ? alarm.id : (f.elements.alarm ? f.elements.alarm.value : '') || null;
+    submitting(f, async () => {
+      await q(sb.from('maintenance_records').insert({ instrument_id: id, alarm_incident_id: linked, performed_on: date, technician_id: me.user_id, technician_name: me.full_name, work_type: type, findings: val(f, 'findings') || null, work_performed: work, next_service_on: val(f, 'next') || null, notes: val(f, 'notes') || null }));
+      if (linked && f.elements.solved && f.elements.solved.checked)
+        await q(sb.from('alarm_incidents').update({ status: 'resolved', resolved_at: new Date().toISOString(), root_cause: val(f, 'findings') || null, solution: work }).eq('id', linked));
+      if (f.elements.works.checked && inst.status !== 'operational') await q(sb.from('instruments').update({ status: 'operational' }).eq('id', id));
+      toast(t('saved')); location.hash = 'i/' + id;
+    });
+  };
+}
+
+async function viewMove(id) {
+  const [{ inst, current }, stations] = await Promise.all([loadInstrument(id), q(sb.from('stations').select('*').order('code'))]);
+  if (!inst) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
+  app.innerHTML = `${backLink('#i/' + id)}<h1>${t('moveTitle')}</h1><p class="sub">${esc(inst.model.family)} · ${serialText(inst.serial_number)}</p>
+    <form id="f" novalidate>
+      <div class="f"><label class="f">${t('moveWhere')} *</label><div class="opts one">
+        ${opt('dest', 'out', '📦 ' + t('toStorage'), false)}
+        ${stations.map(s => opt('dest', s.id, s.name + (current && current.station.id === s.id ? ` (${t('current')})` : ''), false)).join('')}
+      </div></div>
+      <div class="f" id="why" hidden><label class="f">${t('whyOut')} *</label><div class="opts">${['under_repair', 'spare', 'retired'].map(s => opt('why', s, t('st_' + s), false)).join('')}</div></div>
+      <label class="f">${t('moveDate')} *<input type="date" name="date" value="${today()}"></label>
+      <button class="btn green" type="submit">${t('save')}</button><a class="btn light" href="#i/${id}">${t('cancel')}</a>
+    </form>`;
+  const f = $('#f');
+  f.addEventListener('change', () => { $('#why').hidden = f.elements.dest.value !== 'out'; });
+  f.onsubmit = e => {
+    e.preventDefault();
+    const dest = f.elements.dest.value, why = f.elements.why.value, date = val(f, 'date');
+    if (!dest || !date || (dest === 'out' && !why)) return formErr(f, t('errRequired'));
+    if (current && dest === current.station.id) { location.hash = 'i/' + id; return; }
+    submitting(f, async () => {
+      await q(sb.rpc('move_instrument', { p_instrument_id: id, p_new_station_id: dest === 'out' ? null : dest, p_on: date, p_new_status: dest === 'out' ? why : null }));
+      toast(t('saved')); location.hash = dest === 'out' ? 'i/' + id : 's/' + dest;
+    });
+  };
+}
+
+/* ---------- Admin ---------- */
+async function viewAdmin() {
+  if (me.role !== 'admin') { location.hash = ''; return; }
+  const [team, stations, models] = await Promise.all([
+    q(sb.from('team_members').select('*').order('created_at')),
+    q(sb.from('stations').select('*').order('code')),
+    q(sb.from('instrument_models').select('*'))
+  ]);
+  models.sort((a, b) => FAMILIES.indexOf(a.family) - FAMILIES.indexOf(b.family));
+  const pending = team.filter(m => !m.active), others = team.filter(m => m.active);
+  const member = m => `<div class="panel"><div class="row"><div class="grow"><b>${esc(m.full_name)}</b>${m.user_id === me.user_id ? ` (${t('you')})` : ''}<br>
+      <span class="sub" style="font-size:15px">${esc(m.email || '')} · ${t('role_' + m.role)}${m.active ? '' : ' · ' + t('inactive')}</span></div></div>
+      ${m.user_id === me.user_id ? '' : `<div class="row" style="margin-top:10px">
+        <button class="small-btn" data-tm="${m.user_id}" data-do="${m.role === 'admin' ? 'tech' : 'admin'}">${m.role === 'admin' ? t('makeTech') : t('makeAdmin')}</button>
+        <button class="small-btn red" data-tm="${m.user_id}" data-do="${m.active ? 'off' : 'on'}">${m.active ? t('deactivate') : t('activate')}</button></div>`}</div>`;
+  app.innerHTML = `${backLink('#')}<h1>${t('admin')}</h1>
+    ${pending.length ? `<h2>${t('waiting')} (${pending.length})</h2><div class="list">${pending.map(m => `<div class="panel"><b>${esc(m.full_name)}</b><br><span class="sub" style="font-size:15px">${esc(m.email || '')} · ${fmtTime(m.created_at)}</span>
+      <div class="row" style="margin-top:10px"><button class="small-btn blue" data-tm="${m.user_id}" data-do="on">✓ ${t('approve')}</button><button class="small-btn red" data-tm="${m.user_id}" data-do="del">${t('reject')}</button></div></div>`).join('')}</div>` : ''}
+    <h2>${t('team')}</h2><div class="list">${others.map(member).join('')}</div>
+    <h2>${t('stations')}</h2>
+    <div class="list">${stations.map(s => `<form class="panel st" data-id="${s.id}" style="gap:10px" novalidate>
+      <div class="row"><input type="text" name="name" value="${esc(s.name)}" class="grow" aria-label="${t('stationName')}"><input type="text" name="location" value="${esc(s.location || '')}" class="grow" aria-label="${t('stationLoc')}" placeholder="${t('stationLoc')}"></div>
+      <div class="row"><span class="sub grow" style="margin:0;font-size:15px">${t('stationCode')}: ${esc(s.code)}</span><button class="small-btn blue" type="submit">${t('save')}</button></div></form>`).join('')}
+      <form class="panel" id="newSt" style="gap:10px" novalidate><b>${t('addStation')}</b>
+        <label class="f">${t('stationCode')} *<input type="text" name="code" autocomplete="off"></label>
+        <label class="f">${t('stationName')} *<input type="text" name="name" autocomplete="off"></label>
+        <label class="f">${t('stationLoc')}<input type="text" name="location" autocomplete="off"></label>
+        <button class="btn" type="submit">＋ ${t('addStation')}</button></form></div>
+    <h2>${t('models')}</h2>
+    <div class="list">${models.map(m => `<form class="panel md" data-id="${m.id}" style="gap:10px" novalidate>
+      <div class="row"><span class="fam">${esc(m.family)}</span><input type="text" name="model_name" value="${esc(m.model_name)}" class="grow" aria-label="${t('modelName')}"><button class="small-btn blue" type="submit">${t('save')}</button></div></form>`).join('')}
+      <form class="panel" id="newMd" style="gap:10px" novalidate><b>${t('addModel')}</b>
+        <div class="opts">${FAMILIES.map(fm => opt('family', fm, fm, false)).join('')}</div>
+        <label class="f">${t('modelName')} *<input type="text" name="model_name" autocomplete="off"></label>
+        <button class="btn" type="submit">＋ ${t('addModel')}</button></form></div>`;
+
+  app.querySelectorAll('[data-tm]').forEach(b => b.onclick = async () => {
+    const uid = b.dataset.tm, act = b.dataset.do;
+    if (act === 'del' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = t('confirmReject'); return; }
+    try {
+      if (act === 'del') await q(sb.from('team_members').delete().eq('user_id', uid));
+      else await q(sb.from('team_members').update(act === 'on' ? { active: true } : act === 'off' ? { active: false } : { role: act === 'admin' ? 'admin' : 'technician' }).eq('user_id', uid));
+      toast(t('saved')); viewAdmin();
+    } catch (e) { toast(errText(e), true); }
+  });
+  app.querySelectorAll('form.st').forEach(f => f.onsubmit = e => {
+    e.preventDefault(); if (!val(f, 'name')) return formErr(f, t('errRequired'));
+    submitting(f, async () => { await q(sb.from('stations').update({ name: val(f, 'name'), location: val(f, 'location') || null }).eq('id', f.dataset.id)); toast(t('saved')); viewAdmin(); });
+  });
+  app.querySelectorAll('form.md').forEach(f => f.onsubmit = e => {
+    e.preventDefault(); if (!val(f, 'model_name')) return formErr(f, t('errRequired'));
+    submitting(f, async () => { await q(sb.from('instrument_models').update({ model_name: val(f, 'model_name') }).eq('id', f.dataset.id)); toast(t('saved')); viewAdmin(); });
+  });
+  $('#newSt').onsubmit = e => {
+    e.preventDefault(); const f = e.target; if (!val(f, 'code') || !val(f, 'name')) return formErr(f, t('errRequired'));
+    submitting(f, async () => { await q(sb.from('stations').insert({ code: val(f, 'code'), name: val(f, 'name'), location: val(f, 'location') || null })); toast(t('saved')); viewAdmin(); });
+  };
+  $('#newMd').onsubmit = e => {
+    e.preventDefault(); const f = e.target; if (!f.elements.family.value || !val(f, 'model_name')) return formErr(f, t('errRequired'));
+    submitting(f, async () => { await q(sb.from('instrument_models').insert({ family: f.elements.family.value, model_name: val(f, 'model_name') })); toast(t('saved')); viewAdmin(); });
+  };
+}
+
+/* ---------- Auth views ---------- */
+const pwField = (name, label, help) => `<label class="f">${label} *${help ? `<small>${help}</small>` : ''}<input type="password" name="${name}" autocomplete="${name === 'password' ? 'current-password' : 'new-password'}"></label>
+  <label class="check" style="padding:10px 14px"><input type="checkbox" class="showpw">${t('showPw')}</label>`;
+const wirePw = f => f.querySelectorAll('.showpw').forEach(c => c.onchange = () => f.querySelectorAll('input[type=password],input[data-pw]').forEach(i => { i.dataset.pw = 1; i.type = c.checked ? 'text' : 'password'; }));
+const redirectUrl = () => location.origin + location.pathname;
+
+function viewLogin(mode = 'login') {
+  const titles = { login: t('login'), signup: t('signup'), reset: t('resetTitle') };
+  app.innerHTML = `<div class="auth"><div class="logo">🔧</div><h1 class="center">${titles[mode]}</h1><p class="sub center">${t('app')}</p>
+    <form id="f" novalidate>
+      ${mode === 'signup' ? `<label class="f">${t('fullName')} *<input type="text" name="name" autocomplete="name"></label>` : ''}
+      <label class="f">${t('email')} *<input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none"></label>
+      ${mode === 'reset' ? '' : pwField(mode === 'signup' ? 'newpassword' : 'password', t('password'), mode === 'signup' ? t('pwHelp') : '')}
+      <button class="btn" type="submit">${mode === 'login' ? t('loginBtn') : mode === 'signup' ? t('signupBtn') : t('resetSend')}</button>
+    </form>
+    <div class="center">${mode === 'login' ? `<button class="link-btn" data-mode="signup">${t('noAccount')}</button><br><button class="link-btn" data-mode="reset">${t('forgot')}</button>`
+      : `<button class="link-btn" data-mode="login">${t('haveAccount')}</button>`}</div></div>`;
+  const f = $('#f'); wirePw(f);
+  app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => viewLogin(b.dataset.mode));
+  f.onsubmit = e => {
+    e.preventDefault();
+    const email = val(f, 'email'), pw = f.elements.password?.value || f.elements.newpassword?.value || '';
+    if (!email || (mode !== 'reset' && !pw) || (mode === 'signup' && !val(f, 'name'))) return formErr(f, t('errRequired'));
+    if (mode === 'signup' && pw.length < 8) return formErr(f, t('pwHelp'));
+    submitting(f, async () => {
+      if (mode === 'login') {
+        const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+        if (error) throw Object.assign(new Error(/confirm/i.test(error.message) ? t('errNotConfirmed') : t('errLogin')), { friendly: true });
+        await boot();
+      } else if (mode === 'signup') {
+        const { error } = await sb.auth.signUp({ email, password: pw, options: { data: { full_name: val(f, 'name') }, emailRedirectTo: redirectUrl() } });
+        if (error) throw error;
+        app.innerHTML = `<div class="auth"><div class="logo">📧</div><div class="banner ok">${t('checkEmail')}</div><button class="btn light" data-mode="login">${t('login')}</button></div>`;
+        app.querySelector('[data-mode]').onclick = () => viewLogin('login');
+      } else {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl() });
+        if (error) throw error;
+        app.innerHTML = `<div class="auth"><div class="banner ok">${t('resetSent')}</div><button class="btn light" data-mode="login">${t('login')}</button></div>`;
+        app.querySelector('[data-mode]').onclick = () => viewLogin('login');
+      }
+    }).catch(() => {});
+  };
+}
+
+function viewNewPassword() {
+  app.innerHTML = `<div class="auth"><h1 class="center">${t('resetTitle')}</h1><form id="f" novalidate>${pwField('newpassword', t('newPw'), t('pwHelp'))}<button class="btn" type="submit">${t('save')}</button></form></div>`;
+  const f = $('#f'); wirePw(f);
+  f.onsubmit = e => {
+    e.preventDefault(); const pw = f.elements.newpassword.value;
+    if (pw.length < 8) return formErr(f, t('pwHelp'));
+    submitting(f, async () => { const { error } = await sb.auth.updateUser({ password: pw }); if (error) throw error; recovering = false; toast(t('pwChanged')); await boot(); });
+  };
+}
+function viewPending() {
+  app.innerHTML = `<div class="auth"><div class="logo">⏳</div><h1 class="center">${t('pendingTitle')}</h1><div class="banner warn">${t('pendingText')}</div>
+    <button class="btn" data-act="refresh">${t('refresh')}</button><p></p><button class="btn light" data-act="logout">${t('logout')}</button></div>`;
+}
+
+/* ---------- Start ---------- */
+sb.auth.onAuthStateChange(evt => { if (evt === 'PASSWORD_RECOVERY') { recovering = true; route(); } });
+async function boot() {
+  try { await loadMe(); } catch (e) { console.error(e); }
+  applyLang();
+  if (location.hash.includes('access_token') || location.hash.includes('error')) history.replaceState(null, '', location.pathname);
+  await route();
+}
+boot();
