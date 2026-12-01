@@ -46,7 +46,8 @@ const TXT = {
     errSerialDup: 'Αυτός ο σειριακός αριθμός υπάρχει ήδη σε άλλον αναλυτή.', errRequired: 'Συμπληρώστε τα πεδία με αστερίσκο (*).',
     errLogin: 'Λάθος email ή κωδικός.', errNotConfirmed: 'Δεν έχετε επιβεβαιώσει το email σας. Ανοίξτε το email και πατήστε τον σύνδεσμο.',
     errNet: 'Δεν υπάρχει σύνδεση στο internet. Δοκιμάστε ξανά.', errGeneric: 'Κάτι πήγε στραβά', errPerm: 'Δεν έχετε δικαίωμα για αυτή την ενέργεια.',
-    notFound: 'Δεν βρέθηκε.', nothingToCheck: 'Όλοι οι αναλυτές είναι ελεγμένοι.'
+    notFound: 'Δεν βρέθηκε.', nothingToCheck: 'Όλοι οι αναλυτές είναι ελεγμένοι.',
+    newStationTitle: 'Νέος σταθμός', codeHelp: 'Σύντομο όνομα, π.χ. MAM14. Αν το αφήσετε κενό, θα χρησιμοποιηθεί το όνομα.', errStationDup: 'Υπάρχει ήδη σταθμός με αυτόν τον κωδικό.'
   },
   en: {
     app: 'Station Maintenance', back: 'Back', save: 'Save', saving: 'Saving…', cancel: 'Cancel', saved: 'Saved ✓',
@@ -88,7 +89,8 @@ const TXT = {
     errSerialDup: 'This serial number already belongs to another analyser.', errRequired: 'Fill in the fields marked with an asterisk (*).',
     errLogin: 'Wrong email or password.', errNotConfirmed: 'Your email is not confirmed yet. Open the email and tap the link.',
     errNet: 'No internet connection. Please try again.', errGeneric: 'Something went wrong', errPerm: 'You are not allowed to do this.',
-    notFound: 'Not found.', nothingToCheck: 'All analysers are checked.'
+    notFound: 'Not found.', nothingToCheck: 'All analysers are checked.',
+    newStationTitle: 'New station', codeHelp: 'Short name, e.g. MAM14. If left empty, the name is used.', errStationDup: 'A station with this code already exists.'
   }
 };
 let lang = 'el';
@@ -121,7 +123,7 @@ function errText(e) {
   if (!e) return t('errGeneric');
   if (e.friendly) return e.message;
   if (!navigator.onLine || /fetch|network/i.test(e.message || '')) return t('errNet');
-  if (e.code === '23505') return /serial/.test(e.message || '') ? t('errSerialDup') : t('errGeneric') + ': ' + e.message;
+  if (e.code === '23505') return /serial/.test(e.message || '') ? t('errSerialDup') : /stations_code/.test(e.message || '') ? t('errStationDup') : t('errGeneric') + ': ' + e.message;
   if (e.code === '42501') return t('errPerm');
   return t('errGeneric') + (e.message ? ': ' + e.message : '');
 }
@@ -185,6 +187,7 @@ const routes = [
   [/^i\/([\w-]+)\/alarm$/, viewAlarmForm],
   [/^i\/([\w-]+)\/work(?:\/([\w-]+))?$/, viewWorkForm],
   [/^i\/([\w-]+)\/move$/, viewMove],
+  [/^new-station$/, viewNewStation],
   [/^admin$/, viewAdmin]
 ];
 async function route() {
@@ -231,7 +234,8 @@ async function viewHome() {
   };
   app.innerHTML = `<h1>${t('stations')}</h1>
     <input class="search" id="search" type="search" placeholder="${esc(t('searchPh'))}" autocomplete="off">
-    <div id="hits"></div><div class="list" id="slist"></div>`;
+    <div id="hits"></div><div class="list" id="slist"></div>
+    <div class="actions"><a class="btn light wide" href="#new-station"><span class="ic">＋</span>${t('addStation')}</a></div>`;
   const draw = () => {
     const s = $('#search').value.trim().toLowerCase();
     const st = stations.filter(x => !s || [x.code, x.name, x.location].some(v => (v || '').toLowerCase().includes(s)));
@@ -258,6 +262,24 @@ async function viewStation(id) {
   app.innerHTML = `${backLink('#')}<h1>${esc(station.name)}</h1><p class="sub">${esc(station.location || '')}${station.code !== station.name ? ' · ' + esc(station.code) : ''}</p>
     <div class="list">${ps.map(p => instCard({ ...p, instrument: p.instrument }, alarmSet, { name: p.instrument.model.model_name })).join('') || `<p class="empty">${t('noAnalysers')}</p>`}</div>
     <div class="actions"><a class="btn light wide" href="#s/${id}/add"><span class="ic">＋</span>${t('addAnalyser')}</a></div>`;
+}
+
+async function viewNewStation() {
+  app.innerHTML = `${backLink('#')}<h1>${t('newStationTitle')}</h1>
+    <form id="f" novalidate>
+      <label class="f">${t('stationName')} *<input type="text" name="name" autocomplete="off"></label>
+      <label class="f">${t('stationLoc')} <small>${t('optional')}</small><input type="text" name="location" autocomplete="off"></label>
+      <label class="f">${t('stationCode')} <small>${t('codeHelp')}</small><input type="text" name="code" autocomplete="off" autocapitalize="characters"></label>
+      <button class="btn green" type="submit">${t('save')}</button><a class="btn light" href="#">${t('cancel')}</a>
+    </form>`;
+  $('#f').onsubmit = e => {
+    e.preventDefault(); const f = e.target, name = val(f, 'name');
+    if (!name) return formErr(f, t('errRequired'));
+    submitting(f, async () => {
+      const row = await q(sb.from('stations').insert({ name, code: val(f, 'code') || name, location: val(f, 'location') || null }).select('id').single());
+      toast(t('saved')); location.hash = 's/' + row.id;
+    });
+  };
 }
 
 /* ---------- Views: one analyser ---------- */
