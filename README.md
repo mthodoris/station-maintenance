@@ -11,12 +11,23 @@ A phone-friendly web app for logging maintenance on air-quality analysers. It us
 - Move an analyser to another station or out to storage
 - See each analyser's full history
 
-Admins can also approve new accounts, change roles, and edit stations and model names (menu → Admin).
+## Roles
+| Role | Can see | Can add / edit | Can approve members |
+|---|---|---|---|
+| Viewer (Επισκέπτης) | everything | no | no |
+| Sub-admin (Υπο-διαχειριστής) | everything | everything, incl. stations and model names | no |
+| Admin (Διαχειριστής) | everything | everything | yes |
+
+These rules are enforced by the database, not just hidden in the app.
 
 ## How accounts work
-1. A technician opens the app and taps "Create account".
+1. A new person opens the app and taps "Create account".
 2. They see "Waiting for approval".
-3. An admin opens menu → Admin and taps Approve.
+3. An admin opens menu → Admin and approves them as Sub-admin or Viewer. The role can be changed later.
+
+## Change log
+The database records every add, change and delete in `audit_log`: who, when, and the before/after
+values. Everyone can read it in the app under menu → Changes; nobody can edit or delete it from the app.
 
 ## Hosting
 Plain static files, with no build step. Published with GitHub Pages from the `main` branch.

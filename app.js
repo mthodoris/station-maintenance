@@ -47,6 +47,15 @@ const TXT = {
     errLogin: 'Λάθος email ή κωδικός.', errNotConfirmed: 'Δεν έχετε επιβεβαιώσει το email σας. Ανοίξτε το email και πατήστε τον σύνδεσμο.',
     errNet: 'Δεν υπάρχει σύνδεση στο internet. Δοκιμάστε ξανά.', errGeneric: 'Κάτι πήγε στραβά', errPerm: 'Δεν έχετε δικαίωμα για αυτή την ενέργεια.',
     notFound: 'Δεν βρέθηκε.', nothingToCheck: 'Όλοι οι αναλυτές είναι ελεγμένοι.',
+    role_editor: 'Υπο-διαχειριστής', role_viewer: 'Επισκέπτης', approveEditor: 'Έγκριση ως Υπο-διαχειριστής', approveViewer: 'Έγκριση ως Επισκέπτης',
+    roleHelp: 'Υπο-διαχειριστής: προσθέτει και αλλάζει τα πάντα, εκτός από την έγκριση μελών. Επισκέπτης: μόνο βλέπει.',
+    viewOnly: 'Λειτουργία προβολής: μπορείτε να δείτε τα πάντα, αλλά όχι να κάνετε αλλαγές.',
+    changes: 'Αλλαγές', changesSub: 'Ποιος άλλαξε τι. Οι πιο πρόσφατες πρώτες.', allPeople: 'Όλοι', noChanges: 'Δεν υπάρχουν αλλαγές ακόμα.', showMore: 'Περισσότερες',
+    act_insert: 'Προσθήκη', act_update: 'Αλλαγή', act_delete: 'Διαγραφή',
+    tb_instruments: 'αναλυτή', tb_station_assignments: 'θέσης αναλυτή', tb_alarm_incidents: 'προβλήματος', tb_maintenance_records: 'εργασίας', tb_stations: 'σταθμού',
+    tb_instrument_models: 'μοντέλου', tb_team_members: 'μέλους ομάδας', tb_spare_parts: 'ανταλλακτικού', tb_part_installations: 'τοποθέτησης ανταλλακτικού',
+    editStation: 'Αλλαγή στοιχείων σταθμού', editStationBtn: 'Αλλαγή ονόματος / περιοχής', roleLbl: 'Ρόλος', activeLbl: 'Ενεργός', yes: 'Ναι', no: 'Όχι',
+    removedOnLbl: 'Αφαιρέθηκε', resolvedAtLbl: 'Λύθηκε', system: 'σύστημα',
     newStationTitle: 'Νέος σταθμός', codeHelp: 'Σύντομο όνομα, π.χ. MAM14. Αν το αφήσετε κενό, θα χρησιμοποιηθεί το όνομα.', errStationDup: 'Υπάρχει ήδη σταθμός με αυτόν τον κωδικό.'
   },
   en: {
@@ -90,6 +99,15 @@ const TXT = {
     errLogin: 'Wrong email or password.', errNotConfirmed: 'Your email is not confirmed yet. Open the email and tap the link.',
     errNet: 'No internet connection. Please try again.', errGeneric: 'Something went wrong', errPerm: 'You are not allowed to do this.',
     notFound: 'Not found.', nothingToCheck: 'All analysers are checked.',
+    role_editor: 'Sub-admin', role_viewer: 'Viewer', approveEditor: 'Approve as sub-admin', approveViewer: 'Approve as viewer',
+    roleHelp: 'Sub-admin: adds and edits everything except approving members. Viewer: can only look.',
+    viewOnly: 'View-only mode: you can see everything but cannot make changes.',
+    changes: 'Changes', changesSub: 'Who changed what. Newest first.', allPeople: 'Everyone', noChanges: 'No changes yet.', showMore: 'Show more',
+    act_insert: 'Added', act_update: 'Changed', act_delete: 'Deleted',
+    tb_instruments: 'analyser', tb_station_assignments: 'analyser placement', tb_alarm_incidents: 'problem', tb_maintenance_records: 'work record', tb_stations: 'station',
+    tb_instrument_models: 'model', tb_team_members: 'team member', tb_spare_parts: 'spare part', tb_part_installations: 'part installation',
+    editStation: 'Edit station', editStationBtn: 'Rename / change area', roleLbl: 'Role', activeLbl: 'Active', yes: 'Yes', no: 'No',
+    removedOnLbl: 'Removed', resolvedAtLbl: 'Resolved', system: 'system',
     newStationTitle: 'New station', codeHelp: 'Short name, e.g. MAM14. If left empty, the name is used.', errStationDup: 'A station with this code already exists.'
   }
 };
@@ -144,6 +162,7 @@ const val = (form, name) => (form.elements[name]?.value ?? '').trim();
 /* ---------- Session / current user ---------- */
 let me = null;            // team_members row of the signed-in user
 let recovering = false;   // true while the user is setting a new password from an email link
+const canEdit = () => !!me && me.active && (me.role === 'admin' || me.role === 'editor');
 
 async function loadMe() {
   const { data: { session } } = await sb.auth.getSession();
@@ -157,7 +176,7 @@ function renderMenu() {
   btn.hidden = !me; menu.hidden = true;
   if (!me) return;
   menu.innerHTML = `<div class="who">${esc(me.full_name)} · ${esc(t('role_' + me.role))}</div>
-    <a href="#">${t('home')}</a>${me.role === 'admin' && me.active ? `<a href="#admin">${t('admin')}</a>` : ''}
+    <a href="#">${t('home')}</a>${me.active ? `<a href="#changes">${t('changes')}</a>` : ''}${canEdit() ? `<a href="#models">${t('models')}</a>` : ''}${me.role === 'admin' && me.active ? `<a href="#admin">${t('admin')}</a>` : ''}
     <button type="button" data-act="logout">${t('logout')}</button>`;
 }
 $('#menuBtn').onclick = () => { $('#menu').hidden = !$('#menu').hidden; };
@@ -188,14 +207,20 @@ const routes = [
   [/^i\/([\w-]+)\/work(?:\/([\w-]+))?$/, viewWorkForm],
   [/^i\/([\w-]+)\/move$/, viewMove],
   [/^new-station$/, viewNewStation],
+  [/^s\/([\w-]+)\/edit$/, viewEditStation],
+  [/^models$/, viewModels],
+  [/^changes$/, viewChanges],
   [/^admin$/, viewAdmin]
 ];
+// Screens that change data: viewers are sent back to the station list.
+const EDIT_ROUTES = [/\/add$/, /\/edit$/, /\/alarm$/, /\/work/, /\/move$/, /^new-station$/, /^models$/];
 async function route() {
   window.scrollTo(0, 0);
   if (recovering) return viewNewPassword();
   if (!me) return viewLogin();
   if (!me.active) return viewPending();
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  if (!canEdit() && EDIT_ROUTES.some(re => re.test(h))) { location.hash = ''; return; }
   for (const [re, fn] of routes) {
     const m = h.match(re);
     if (m) {
@@ -232,10 +257,10 @@ async function viewHome() {
       ${nA || nC ? `<span class="badges">${nA ? `<span class="chip c-alarm">⚠ ${nA} ${nA === 1 ? t('openAlarm') : t('openAlarms')}</span>` : ''}${nC ? `<span class="chip c-warn">${nC} ${t('toCheck')}</span>` : ''}</span>` : ''}
       </span><span class="go">›</span></a>`;
   };
-  app.innerHTML = `<h1>${t('stations')}</h1>
+  app.innerHTML = `${canEdit() ? '' : `<div class="banner warn">${t('viewOnly')}</div>`}<h1>${t('stations')}</h1>
     <input class="search" id="search" type="search" placeholder="${esc(t('searchPh'))}" autocomplete="off">
     <div id="hits"></div><div class="list" id="slist"></div>
-    <div class="actions"><a class="btn light wide" href="#new-station"><span class="ic">＋</span>${t('addStation')}</a></div>`;
+    ${canEdit() ? `<div class="actions"><a class="btn light wide" href="#new-station"><span class="ic">＋</span>${t('addStation')}</a></div>` : ''}`;
   const draw = () => {
     const s = $('#search').value.trim().toLowerCase();
     const st = stations.filter(x => !s || [x.code, x.name, x.location].some(v => (v || '').toLowerCase().includes(s)));
@@ -261,7 +286,49 @@ async function viewStation(id) {
   const ps = placements.filter(p => p.station_id === id).sort(byFamily);
   app.innerHTML = `${backLink('#')}<h1>${esc(station.name)}</h1><p class="sub">${esc(station.location || '')}${station.code !== station.name ? ' · ' + esc(station.code) : ''}</p>
     <div class="list">${ps.map(p => instCard({ ...p, instrument: p.instrument }, alarmSet, { name: p.instrument.model.model_name })).join('') || `<p class="empty">${t('noAnalysers')}</p>`}</div>
-    <div class="actions"><a class="btn light wide" href="#s/${id}/add"><span class="ic">＋</span>${t('addAnalyser')}</a></div>`;
+    ${canEdit() ? `<div class="actions"><a class="btn light wide" href="#s/${id}/add"><span class="ic">＋</span>${t('addAnalyser')}</a>
+      <a class="btn light wide" href="#s/${id}/edit">✏️ ${t('editStationBtn')}</a></div>` : ''}`;
+}
+
+async function viewEditStation(id) {
+  const st = await q(sb.from('stations').select('*').eq('id', id).maybeSingle());
+  if (!st) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
+  app.innerHTML = `${backLink('#s/' + id)}<h1>${t('editStation')}</h1>
+    <form id="f" novalidate>
+      <label class="f">${t('stationName')} *<input type="text" name="name" value="${esc(st.name)}" autocomplete="off"></label>
+      <label class="f">${t('stationLoc')} <small>${t('optional')}</small><input type="text" name="location" value="${esc(st.location || '')}" autocomplete="off"></label>
+      <label class="f">${t('stationCode')} *<input type="text" name="code" value="${esc(st.code)}" autocomplete="off" autocapitalize="characters"></label>
+      <button class="btn green" type="submit">${t('save')}</button><a class="btn light" href="#s/${id}">${t('cancel')}</a>
+    </form>`;
+  $('#f').onsubmit = e => {
+    e.preventDefault(); const f = e.target;
+    if (!val(f, 'name') || !val(f, 'code')) return formErr(f, t('errRequired'));
+    submitting(f, async () => {
+      await q(sb.from('stations').update({ name: val(f, 'name'), code: val(f, 'code'), location: val(f, 'location') || null }).eq('id', id));
+      toast(t('saved')); location.hash = 's/' + id;
+    });
+  };
+}
+
+async function viewModels() {
+  const models = await q(sb.from('instrument_models').select('*'));
+  models.sort((a, b) => FAMILIES.indexOf(a.family) - FAMILIES.indexOf(b.family) || a.model_name.localeCompare(b.model_name));
+  app.innerHTML = `${backLink('#')}<h1>${t('models')}</h1>
+    <div class="list">${models.map(m => `<form class="panel md" data-id="${m.id}" style="gap:10px" novalidate>
+      <div class="row"><span class="fam">${esc(m.family)}</span><input type="text" name="model_name" value="${esc(m.model_name)}" class="grow" aria-label="${t('modelName')}"></div>
+      <button class="small-btn blue" type="submit">${t('save')}</button></form>`).join('')}
+      <form class="panel" id="newMd" style="gap:10px" novalidate><b>${t('addModel')}</b>
+        <div class="opts">${FAMILIES.map(fm => opt('family', fm, fm, false)).join('')}</div>
+        <label class="f">${t('modelName')} *<input type="text" name="model_name" autocomplete="off"></label>
+        <button class="btn" type="submit">＋ ${t('addModel')}</button></form></div>`;
+  app.querySelectorAll('form.md').forEach(f => f.onsubmit = e => {
+    e.preventDefault(); if (!val(f, 'model_name')) return formErr(f, t('errRequired'));
+    submitting(f, async () => { await q(sb.from('instrument_models').update({ model_name: val(f, 'model_name') }).eq('id', f.dataset.id)); toast(t('saved')); viewModels(); });
+  });
+  $('#newMd').onsubmit = e => {
+    e.preventDefault(); const f = e.target; if (!f.elements.family.value || !val(f, 'model_name')) return formErr(f, t('errRequired'));
+    submitting(f, async () => { await q(sb.from('instrument_models').insert({ family: f.elements.family.value, model_name: val(f, 'model_name') })); toast(t('saved')); viewModels(); });
+  };
 }
 
 async function viewNewStation() {
@@ -318,12 +385,12 @@ async function viewInstrument(id) {
     <div class="row"><span class="fam">${esc(inst.model.family)}</span><div class="grow"><h1>${serialText(inst.serial_number)}</h1>
     <p class="sub" style="margin:0">${esc(current ? current.station.name : t('toStorage'))}</p></div></div>
     ${open.map(a => `<div class="banner alarm"><b>⚠ ${t('problemOpen')}: ${esc(a.alarm_message)}</b>${fmtTime(a.started_at)}
-      <a class="btn red" href="#i/${id}/work/${a.id}">🔧 ${t('fixBtn')}</a></div>`).join('')}
-    ${needsCheck && !open.length ? `<div class="banner warn"><b>${t('checkTitle')}</b>${t('checkText')}<a class="btn" href="#i/${id}/edit">${t('checkBtn')}</a></div>` : ''}
-    <div class="actions">
+      ${canEdit() ? `<a class="btn red" href="#i/${id}/work/${a.id}">🔧 ${t('fixBtn')}</a>` : ''}</div>`).join('')}
+    ${needsCheck && !open.length ? `<div class="banner warn"><b>${t('checkTitle')}</b>${t('checkText')}${canEdit() ? `<a class="btn" href="#i/${id}/edit">${t('checkBtn')}</a>` : ''}</div>` : ''}
+    ${canEdit() ? `<div class="actions">
       <a class="btn red" href="#i/${id}/alarm"><span class="ic">⚠</span>${t('reportProblem')}</a>
       <a class="btn" href="#i/${id}/work"><span class="ic">🔧</span>${t('logWork')}</a>
-    </div>
+    </div>` : ''}
     <div class="panel"><dl class="facts">
       <dt>${t('status')}</dt><dd>${chip(inst.status)}</dd>
       <dt>${t('serial')}</dt><dd>${serialText(inst.serial_number)}</dd>
@@ -333,7 +400,7 @@ async function viewInstrument(id) {
       <dt>${t('purchase')}</dt><dd>${fmtDate(inst.purchase_date)}</dd>
       ${inst.notes ? `<dt>${t('notes')}</dt><dd>${esc(inst.notes)}</dd>` : ''}
     </dl></div>
-    <div class="actions"><a class="btn light" href="#i/${id}/edit">✏️ ${t('edit')}</a><a class="btn light" href="#i/${id}/move">🚚 ${t('move')}</a></div>
+    ${canEdit() ? `<div class="actions"><a class="btn light" href="#i/${id}/edit">✏️ ${t('edit')}</a><a class="btn light" href="#i/${id}/move">🚚 ${t('move')}</a></div>` : ''}
     <h2>${t('history')}</h2><div class="hist">${events.map(e => e.html).join('') || `<p class="empty">${t('noHistory')}</p>`}</div>`;
 }
 
@@ -477,67 +544,95 @@ async function viewMove(id) {
   };
 }
 
-/* ---------- Admin ---------- */
+/* ---------- Admin: team ---------- */
+const ROLES = ['admin', 'editor', 'viewer'];
 async function viewAdmin() {
   if (me.role !== 'admin') { location.hash = ''; return; }
-  const [team, stations, models] = await Promise.all([
-    q(sb.from('team_members').select('*').order('created_at')),
-    q(sb.from('stations').select('*').order('code')),
-    q(sb.from('instrument_models').select('*'))
-  ]);
-  models.sort((a, b) => FAMILIES.indexOf(a.family) - FAMILIES.indexOf(b.family));
-  const pending = team.filter(m => !m.active), others = team.filter(m => m.active);
-  const member = m => `<div class="panel"><div class="row"><div class="grow"><b>${esc(m.full_name)}</b>${m.user_id === me.user_id ? ` (${t('you')})` : ''}<br>
-      <span class="sub" style="font-size:15px">${esc(m.email || '')} · ${t('role_' + m.role)}${m.active ? '' : ' · ' + t('inactive')}</span></div></div>
-      ${m.user_id === me.user_id ? '' : `<div class="row" style="margin-top:10px">
-        <button class="small-btn" data-tm="${m.user_id}" data-do="${m.role === 'admin' ? 'tech' : 'admin'}">${m.role === 'admin' ? t('makeTech') : t('makeAdmin')}</button>
-        <button class="small-btn red" data-tm="${m.user_id}" data-do="${m.active ? 'off' : 'on'}">${m.active ? t('deactivate') : t('activate')}</button></div>`}</div>`;
-  app.innerHTML = `${backLink('#')}<h1>${t('admin')}</h1>
-    ${pending.length ? `<h2>${t('waiting')} (${pending.length})</h2><div class="list">${pending.map(m => `<div class="panel"><b>${esc(m.full_name)}</b><br><span class="sub" style="font-size:15px">${esc(m.email || '')} · ${fmtTime(m.created_at)}</span>
-      <div class="row" style="margin-top:10px"><button class="small-btn blue" data-tm="${m.user_id}" data-do="on">✓ ${t('approve')}</button><button class="small-btn red" data-tm="${m.user_id}" data-do="del">${t('reject')}</button></div></div>`).join('')}</div>` : ''}
-    <h2>${t('team')}</h2><div class="list">${others.map(member).join('')}</div>
-    <h2>${t('stations')}</h2>
-    <div class="list">${stations.map(s => `<form class="panel st" data-id="${s.id}" style="gap:10px" novalidate>
-      <div class="row"><input type="text" name="name" value="${esc(s.name)}" class="grow" aria-label="${t('stationName')}"><input type="text" name="location" value="${esc(s.location || '')}" class="grow" aria-label="${t('stationLoc')}" placeholder="${t('stationLoc')}"></div>
-      <div class="row"><span class="sub grow" style="margin:0;font-size:15px">${t('stationCode')}: ${esc(s.code)}</span><button class="small-btn blue" type="submit">${t('save')}</button></div></form>`).join('')}
-      <form class="panel" id="newSt" style="gap:10px" novalidate><b>${t('addStation')}</b>
-        <label class="f">${t('stationCode')} *<input type="text" name="code" autocomplete="off"></label>
-        <label class="f">${t('stationName')} *<input type="text" name="name" autocomplete="off"></label>
-        <label class="f">${t('stationLoc')}<input type="text" name="location" autocomplete="off"></label>
-        <button class="btn" type="submit">＋ ${t('addStation')}</button></form></div>
-    <h2>${t('models')}</h2>
-    <div class="list">${models.map(m => `<form class="panel md" data-id="${m.id}" style="gap:10px" novalidate>
-      <div class="row"><span class="fam">${esc(m.family)}</span><input type="text" name="model_name" value="${esc(m.model_name)}" class="grow" aria-label="${t('modelName')}"><button class="small-btn blue" type="submit">${t('save')}</button></div></form>`).join('')}
-      <form class="panel" id="newMd" style="gap:10px" novalidate><b>${t('addModel')}</b>
-        <div class="opts">${FAMILIES.map(fm => opt('family', fm, fm, false)).join('')}</div>
-        <label class="f">${t('modelName')} *<input type="text" name="model_name" autocomplete="off"></label>
-        <button class="btn" type="submit">＋ ${t('addModel')}</button></form></div>`;
-
+  const team = await q(sb.from('team_members').select('*').order('created_at'));
+  const pending = team.filter(m => !m.active), active = team.filter(m => m.active);
+  const head = m => `<b>${esc(m.full_name)}</b>${m.user_id === me.user_id ? ` (${t('you')})` : ''}<br><span class="sub" style="font-size:15px">${esc(m.email || '')}</span>`;
+  app.innerHTML = `${backLink('#')}<h1>${t('admin')}</h1><p class="sub">${t('roleHelp')}</p>
+    ${pending.length ? `<h2>${t('waiting')} (${pending.length})</h2><div class="list">${pending.map(m => `<div class="panel">${head(m)}
+      <div class="sub" style="font-size:15px;margin:4px 0 10px">${fmtTime(m.created_at)}</div>
+      <div class="list"><button class="btn green" data-tm="${m.user_id}" data-do="editor">✓ ${t('approveEditor')}</button>
+      <button class="btn light" data-tm="${m.user_id}" data-do="viewer">✓ ${t('approveViewer')}</button>
+      <button class="small-btn red" data-tm="${m.user_id}" data-do="del">${t('reject')}</button></div></div>`).join('')}</div>` : ''}
+    <h2>${t('team')}</h2><div class="list">${active.map(m => `<div class="panel">${head(m)}
+      ${m.user_id === me.user_id ? `<div style="margin-top:8px">${chip('operational').replace(t('st_operational'), t('role_' + m.role))}</div>` : `
+      <div class="sub" style="font-size:15px;margin:10px 0 6px">${t('roleLbl')}:</div><div class="opts one" style="gap:6px">${ROLES.map(r => `<button type="button" class="small-btn${m.role === r ? ' blue' : ''}" style="text-align:left" data-tm="${m.user_id}" data-do="${r}"${m.role === r ? ' disabled' : ''}>${m.role === r ? '✓ ' : ''}${t('role_' + r)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><button class="small-btn red" data-tm="${m.user_id}" data-do="off">${t('deactivate')}</button></div>`}</div>`).join('')}</div>`;
   app.querySelectorAll('[data-tm]').forEach(b => b.onclick = async () => {
     const uid = b.dataset.tm, act = b.dataset.do;
-    if (act === 'del' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = t('confirmReject'); return; }
+    if ((act === 'del' || act === 'off') && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = t('confirmReject'); return; }
     try {
       if (act === 'del') await q(sb.from('team_members').delete().eq('user_id', uid));
-      else await q(sb.from('team_members').update(act === 'on' ? { active: true } : act === 'off' ? { active: false } : { role: act === 'admin' ? 'admin' : 'technician' }).eq('user_id', uid));
+      else if (act === 'off') await q(sb.from('team_members').update({ active: false }).eq('user_id', uid));
+      else await q(sb.from('team_members').update({ role: act, active: true }).eq('user_id', uid));
       toast(t('saved')); viewAdmin();
     } catch (e) { toast(errText(e), true); }
   });
-  app.querySelectorAll('form.st').forEach(f => f.onsubmit = e => {
-    e.preventDefault(); if (!val(f, 'name')) return formErr(f, t('errRequired'));
-    submitting(f, async () => { await q(sb.from('stations').update({ name: val(f, 'name'), location: val(f, 'location') || null }).eq('id', f.dataset.id)); toast(t('saved')); viewAdmin(); });
-  });
-  app.querySelectorAll('form.md').forEach(f => f.onsubmit = e => {
-    e.preventDefault(); if (!val(f, 'model_name')) return formErr(f, t('errRequired'));
-    submitting(f, async () => { await q(sb.from('instrument_models').update({ model_name: val(f, 'model_name') }).eq('id', f.dataset.id)); toast(t('saved')); viewAdmin(); });
-  });
-  $('#newSt').onsubmit = e => {
-    e.preventDefault(); const f = e.target; if (!val(f, 'code') || !val(f, 'name')) return formErr(f, t('errRequired'));
-    submitting(f, async () => { await q(sb.from('stations').insert({ code: val(f, 'code'), name: val(f, 'name'), location: val(f, 'location') || null })); toast(t('saved')); viewAdmin(); });
+}
+
+/* ---------- Change log ---------- */
+const FIELD_LBL = { serial_number: 'serial', status: 'status', model_id: 'model', purchase_date: 'purchase', notes: 'notes', name: 'stationName', location: 'stationLoc',
+  code: 'stationCode', model_name: 'modelName', installed_on: 'installedOn', removed_on: 'removedOnLbl', station_id: 'station', role: 'roleLbl', active: 'activeLbl',
+  full_name: 'fullName', alarm_message: 'evAlarm', alarm_code: 'alarmCode', started_at: 'alarmWhen', resolved_at: 'resolvedAtLbl', root_cause: 'cause', solution: 'solution',
+  problem_description: 'alarmMore', findings: 'found', work_performed: 'done', work_type: 'workType', performed_on: 'workDate', next_service_on: 'nextService' };
+const SKIP_FIELDS = ['id', 'created_at', 'user_id', 'instrument_id', 'technician_id', 'technician_name', 'reported_by', 'alarm_incident_id', 'email'];
+async function viewChanges() {
+  const [rows, stations, models, insts] = await Promise.all([
+    q(sb.from('audit_log').select('*').order('at', { ascending: false }).limit(400)),
+    q(sb.from('stations').select('id, name')), q(sb.from('instrument_models').select('id, family, model_name')),
+    q(sb.from('instruments').select('id, serial_number, model_id'))
+  ]);
+  const stName = id => (stations.find(x => x.id === id) || {}).name || '?';
+  const fam = id => (models.find(x => x.id === id) || {}).family || '';
+  const instLabel = (id, fallback) => { const i = insts.find(x => x.id === id) || fallback; return i ? `${fam(i.model_id)} ${isPlaceholder(i.serial_number) ? '(' + t('noSerial') + ')' : i.serial_number}` : '?'; };
+  const fmtVal = (tbl, k, v) => {
+    if (v === null || v === undefined || v === '') return t('notSet');
+    if (k === 'model_id') return fam(v); if (k === 'station_id') return stName(v);
+    if (k === 'status') return t((tbl === 'alarm_incidents' ? 'al_' : 'st_') + v);
+    if (k === 'role') return t('role_' + v); if (k === 'work_type') return t('wt_' + v); if (k === 'active') return v ? t('yes') : t('no');
+    if (/_at$/.test(k)) return fmtTime(v); if (/_on$|_date$/.test(k)) return fmtDate(v);
+    return String(v);
   };
-  $('#newMd').onsubmit = e => {
-    e.preventDefault(); const f = e.target; if (!f.elements.family.value || !val(f, 'model_name')) return formErr(f, t('errRequired'));
-    submitting(f, async () => { await q(sb.from('instrument_models').insert({ family: f.elements.family.value, model_name: val(f, 'model_name') })); toast(t('saved')); viewAdmin(); });
+  const label = r => {
+    const d = r.new_data || r.old_data || {};
+    switch (r.table_name) {
+      case 'instruments': return instLabel(d.id, d);
+      case 'station_assignments': return `${instLabel(d.instrument_id)} · ${stName(d.station_id)}`;
+      case 'alarm_incidents': return `${instLabel(d.instrument_id)}: ${d.alarm_message || ''}`;
+      case 'maintenance_records': return `${instLabel(d.instrument_id)}: ${t('wt_' + d.work_type)}`;
+      case 'part_installations': return instLabel(d.instrument_id);
+      case 'stations': return d.name; case 'instrument_models': return `${d.family} ${d.model_name}`;
+      case 'team_members': return d.full_name; case 'spare_parts': return d.part_number;
+      default: return '';
+    }
   };
+  const diff = r => {
+    if (r.action !== 'update') return '';
+    const o = r.old_data || {}, n = r.new_data || {};
+    return Object.keys(n).filter(k => !SKIP_FIELDS.includes(k) && JSON.stringify(o[k]) !== JSON.stringify(n[k]))
+      .map(k => `<p><b>${esc(FIELD_LBL[k] ? t(FIELD_LBL[k]) : k)}:</b> ${esc(fmtVal(r.table_name, k, o[k]))} → <b style="color:var(--ink)">${esc(fmtVal(r.table_name, k, n[k]))}</b></p>`).join('');
+  };
+  const link = r => { const d = r.new_data || r.old_data || {}; const iid = r.table_name === 'instruments' ? d.id : d.instrument_id;
+    return r.action !== 'delete' && iid && insts.some(x => x.id === iid) ? `#i/${iid}` : r.table_name === 'stations' && r.action !== 'delete' ? `#s/${d.id}` : ''; };
+  const people = [...new Set(rows.map(r => r.user_name || t('system')))].sort();
+  app.innerHTML = `${backLink('#')}<h1>${t('changes')}</h1><p class="sub">${t('changesSub')}</p>
+    ${people.length > 1 ? `<select id="who" style="margin-bottom:14px"><option value="">${t('allPeople')}</option>${people.map(p => `<option>${esc(p)}</option>`).join('')}</select>` : ''}
+    <div class="hist" id="log"></div><div class="actions"><button class="btn light wide" id="more" hidden>${t('showMore')}</button></div>`;
+  let shown = 50;
+  const draw = () => {
+    const who = $('#who') ? $('#who').value : '';
+    const list = rows.filter(r => !who || (r.user_name || t('system')) === who);
+    $('#log').innerHTML = list.slice(0, shown).map(r => { const href = link(r);
+      return `<div class="ev ${r.action === 'delete' ? 'alarm' : r.action === 'insert' ? 'maint' : 'move'}"><div class="h"><span>👤 ${esc(r.user_name || t('system'))}</span><span class="d">${fmtTime(r.at)}</span></div>
+      <p>${t('act_' + r.action)} ${t('tb_' + r.table_name)}: ${href ? `<a href="${href}">${esc(label(r))}</a>` : esc(label(r))}</p>${diff(r)}</div>`; }).join('') || `<p class="empty">${t('noChanges')}</p>`;
+    $('#more').hidden = list.length <= shown;
+  };
+  if ($('#who')) $('#who').onchange = () => { shown = 50; draw(); };
+  $('#more').onclick = () => { shown += 50; draw(); };
+  draw();
 }
 
 /* ---------- Auth views ---------- */
