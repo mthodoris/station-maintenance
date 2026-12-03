@@ -8,9 +8,9 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const TXT = {
   el: {
     app: 'Συντήρηση Σταθμών', back: 'Πίσω', save: 'Αποθήκευση', saving: 'Αποθήκευση…', cancel: 'Ακύρωση', saved: 'Αποθηκεύτηκε ✓',
-    stations: 'Σταθμοί', searchPh: 'Αναζήτηση σταθμού ή σειριακού…', analysers: 'αναλυτές', analyser: 'αναλυτής',
+    stations: 'Σταθμοί', searchPh: 'Αναζήτηση σταθμού ή σειριακού…', analysers: 'συσκευές', analyser: 'συσκευή',
     openAlarms: 'ανοιχτά προβλήματα', openAlarm: 'ανοιχτό πρόβλημα', toCheck: 'προς έλεγχο', noResults: 'Δεν βρέθηκε τίποτα.',
-    serialsFound: 'Αναλυτές με αυτό το σειριακό', addAnalyser: 'Προσθήκη αναλυτή', noAnalysers: 'Δεν υπάρχουν αναλυτές σε αυτόν τον σταθμό.',
+    serialsFound: 'Συσκευές με αυτό το σειριακό', addAnalyser: 'Προσθήκη αναλυτή / λοιπών συσκευών', noAnalysers: 'Δεν υπάρχουν συσκευές σε αυτόν τον σταθμό.',
     serial: 'Σειριακός αριθμός', noSerial: 'Χωρίς σειριακό', model: 'Μοντέλο', status: 'Κατάσταση', station: 'Σταθμός',
     since: 'Στον σταθμό από', purchase: 'Ημερομηνία αγοράς', notes: 'Σημειώσεις', notSet: '—',
     reportProblem: 'Αναφορά προβλήματος', logWork: 'Καταγραφή εργασίας', edit: 'Αλλαγή στοιχείων', move: 'Μεταφορά / αφαίρεση',
@@ -21,15 +21,15 @@ const TXT = {
     st_unconfirmed: 'Προς έλεγχο', st_operational: 'Λειτουργεί', st_faulty: 'Βλάβη', st_under_repair: 'Σε επισκευή', st_spare: 'Εφεδρικός', st_retired: 'Αποσυρμένος',
     al_open: 'Ανοιχτό', al_investigating: 'Σε διερεύνηση', al_resolved: 'Λύθηκε',
     wt_repair: 'Επισκευή', wt_preventive: 'Προληπτική', wt_calibration: 'Βαθμονόμηση', wt_inspection: 'Έλεγχος',
-    editTitle: 'Αλλαγή στοιχείων αναλυτή', serialHelp: 'Γράψτε τον αριθμό όπως φαίνεται στην ετικέτα της συσκευής.',
-    addTitle: 'Νέος αναλυτής στον σταθμό', installedOn: 'Ημερομηνία τοποθέτησης',
+    editTitle: 'Αλλαγή στοιχείων συσκευής', serialHelp: 'Όπως φαίνεται στην ετικέτα της συσκευής. Αν δεν έχει, αφήστε το κενό.',
+    addTitle: 'Νέα συσκευή στον σταθμό', installedOn: 'Ημερομηνία τοποθέτησης',
     alarmTitle: 'Αναφορά προβλήματος', alarmMsg: 'Τι δείχνει η συσκευή / ποιο είναι το πρόβλημα;', alarmMsgPh: 'π.χ. Zero drift, χαμηλή ροή δείγματος…',
     alarmCode: 'Κωδικός σφάλματος', optional: 'προαιρετικό', alarmWhen: 'Πότε ξεκίνησε;', alarmMore: 'Περισσότερες λεπτομέρειες',
     markFaulty: 'Η συσκευή δεν λειτουργεί σωστά (σήμανση «Βλάβη»)',
     maintTitle: 'Καταγραφή εργασίας', forProblem: 'Για το πρόβλημα', workDate: 'Ημερομηνία εργασίας', workType: 'Είδος εργασίας',
     whatFound: 'Τι βρήκατε;', whatFoundPh: 'π.χ. βουλωμένο φίλτρο', whatDone: 'Τι κάνατε;', whatDonePh: 'π.χ. αλλαγή φίλτρου, βαθμονόμηση μηδενός',
     solved: 'Το πρόβλημα λύθηκε', worksNow: 'Η συσκευή λειτουργεί κανονικά τώρα', nextServiceQ: 'Επόμενη συντήρηση',
-    moveTitle: 'Μεταφορά ή αφαίρεση αναλυτή', moveWhere: 'Πού πηγαίνει;', toStorage: 'Εκτός σταθμού (αποθήκη / συνεργείο)', moveDate: 'Ημερομηνία',
+    moveTitle: 'Μεταφορά ή αφαίρεση συσκευής', moveWhere: 'Πού πηγαίνει;', toStorage: 'Εκτός σταθμού (αποθήκη / συνεργείο)', moveDate: 'Ημερομηνία',
     whyOut: 'Γιατί βγαίνει;', current: 'τρέχων',
     login: 'Σύνδεση', email: 'Email', password: 'Κωδικός', showPw: 'Εμφάνιση κωδικού', loginBtn: 'Είσοδος',
     noAccount: 'Δεν έχετε λογαριασμό; Δημιουργία', haveAccount: 'Έχετε ήδη λογαριασμό; Σύνδεση', forgot: 'Ξεχάσατε τον κωδικό;',
@@ -41,18 +41,20 @@ const TXT = {
     logout: 'Αποσύνδεση', admin: 'Διαχείριση', home: 'Αρχική',
     team: 'Ομάδα', waiting: 'Περιμένουν έγκριση', approve: 'Έγκριση', reject: 'Απόρριψη', makeAdmin: 'Κάνε διαχειριστή', makeTech: 'Κάνε τεχνικό',
     deactivate: 'Απενεργοποίηση', activate: 'Ενεργοποίηση', inactive: 'ανενεργός', role_admin: 'Διαχειριστής', role_technician: 'Τεχνικός', you: 'εσείς',
-    addStation: 'Νέος σταθμός', stationCode: 'Κωδικός σταθμού', stationName: 'Όνομα', stationLoc: 'Περιοχή', models: 'Μοντέλα αναλυτών',
+    addStation: 'Νέος σταθμός', stationCode: 'Κωδικός σταθμού', stationName: 'Όνομα', stationLoc: 'Περιοχή', models: 'Τύποι και μοντέλα συσκευών',
     family: 'Οικογένεια', modelName: 'Όνομα μοντέλου', addModel: 'Νέο μοντέλο', confirmReject: 'Σίγουρα; Πατήστε ξανά για επιβεβαίωση.',
-    errSerialDup: 'Αυτός ο σειριακός αριθμός υπάρχει ήδη σε άλλον αναλυτή.', errRequired: 'Συμπληρώστε τα πεδία με αστερίσκο (*).',
+    errSerialDup: 'Αυτός ο σειριακός αριθμός υπάρχει ήδη σε άλλη συσκευή.', errRequired: 'Συμπληρώστε τα πεδία με αστερίσκο (*).',
     errLogin: 'Λάθος email ή κωδικός.', errNotConfirmed: 'Δεν έχετε επιβεβαιώσει το email σας. Ανοίξτε το email και πατήστε τον σύνδεσμο.',
     errNet: 'Δεν υπάρχει σύνδεση στο internet. Δοκιμάστε ξανά.', errGeneric: 'Κάτι πήγε στραβά', errPerm: 'Δεν έχετε δικαίωμα για αυτή την ενέργεια.',
-    notFound: 'Δεν βρέθηκε.', nothingToCheck: 'Όλοι οι αναλυτές είναι ελεγμένοι.',
+    notFound: 'Δεν βρέθηκε.', nothingToCheck: 'Όλες οι συσκευές είναι ελεγμένες.',
+    deviceType: 'Τύπος συσκευής', whichModel: 'Ποιο μοντέλο;', modelUnknown: 'Άγνωστο / δεν έχει οριστεί', deviceTypes: 'Τύποι συσκευών',
+    addType: 'Νέος τύπος συσκευής', typeName: 'Όνομα τύπου', badgeLbl: 'Σύντομη ετικέτα', badgeHelp: 'Έως 8 χαρακτήρες. Εμφανίζεται στο σκούρο κουτάκι.', tb_device_types: 'τύπου συσκευής', serialOpt: 'Σειριακός αριθμός',
     role_editor: 'Υπο-διαχειριστής', role_viewer: 'Επισκέπτης', approveEditor: 'Έγκριση ως Υπο-διαχειριστής', approveViewer: 'Έγκριση ως Επισκέπτης',
     roleHelp: 'Υπο-διαχειριστής: προσθέτει και αλλάζει τα πάντα, εκτός από την έγκριση μελών. Επισκέπτης: μόνο βλέπει.',
     viewOnly: 'Λειτουργία προβολής: μπορείτε να δείτε τα πάντα, αλλά όχι να κάνετε αλλαγές.',
     changes: 'Αλλαγές', changesSub: 'Ποιος άλλαξε τι. Οι πιο πρόσφατες πρώτες.', allPeople: 'Όλοι', noChanges: 'Δεν υπάρχουν αλλαγές ακόμα.', showMore: 'Περισσότερες',
     act_insert: 'Προσθήκη', act_update: 'Αλλαγή', act_delete: 'Διαγραφή',
-    tb_instruments: 'αναλυτή', tb_station_assignments: 'θέσης αναλυτή', tb_alarm_incidents: 'προβλήματος', tb_maintenance_records: 'εργασίας', tb_stations: 'σταθμού',
+    tb_instruments: 'συσκευής', tb_station_assignments: 'θέσης συσκευής', tb_alarm_incidents: 'προβλήματος', tb_maintenance_records: 'εργασίας', tb_stations: 'σταθμού',
     tb_instrument_models: 'μοντέλου', tb_team_members: 'μέλους ομάδας', tb_spare_parts: 'ανταλλακτικού', tb_part_installations: 'τοποθέτησης ανταλλακτικού',
     editStation: 'Αλλαγή στοιχείων σταθμού', editStationBtn: 'Αλλαγή ονόματος / περιοχής', roleLbl: 'Ρόλος', activeLbl: 'Ενεργός', yes: 'Ναι', no: 'Όχι',
     removedOnLbl: 'Αφαιρέθηκε', resolvedAtLbl: 'Λύθηκε', system: 'σύστημα',
@@ -60,9 +62,9 @@ const TXT = {
   },
   en: {
     app: 'Station Maintenance', back: 'Back', save: 'Save', saving: 'Saving…', cancel: 'Cancel', saved: 'Saved ✓',
-    stations: 'Stations', searchPh: 'Search station or serial number…', analysers: 'analysers', analyser: 'analyser',
+    stations: 'Stations', searchPh: 'Search station or serial number…', analysers: 'devices', analyser: 'device',
     openAlarms: 'open problems', openAlarm: 'open problem', toCheck: 'to check', noResults: 'Nothing found.',
-    serialsFound: 'Analysers with this serial', addAnalyser: 'Add analyser', noAnalysers: 'No analysers at this station.',
+    serialsFound: 'Devices with this serial', addAnalyser: 'Add analyser / other device', noAnalysers: 'No devices at this station.',
     serial: 'Serial number', noSerial: 'No serial', model: 'Model', status: 'Status', station: 'Station',
     since: 'At station since', purchase: 'Purchase date', notes: 'Notes', notSet: '—',
     reportProblem: 'Report a problem', logWork: 'Log work', edit: 'Edit details', move: 'Move / remove',
@@ -73,15 +75,15 @@ const TXT = {
     st_unconfirmed: 'To check', st_operational: 'Working', st_faulty: 'Faulty', st_under_repair: 'Under repair', st_spare: 'Spare', st_retired: 'Retired',
     al_open: 'Open', al_investigating: 'Investigating', al_resolved: 'Resolved',
     wt_repair: 'Repair', wt_preventive: 'Preventive', wt_calibration: 'Calibration', wt_inspection: 'Inspection',
-    editTitle: 'Edit analyser', serialHelp: 'Type the number exactly as it appears on the device label.',
-    addTitle: 'New analyser at station', installedOn: 'Installation date',
+    editTitle: 'Edit device', serialHelp: 'As shown on the device label. If it has none, leave it empty.',
+    addTitle: 'New device at station', installedOn: 'Installation date',
     alarmTitle: 'Report a problem', alarmMsg: 'What does the device show / what is wrong?', alarmMsgPh: 'e.g. zero drift, low sample flow…',
     alarmCode: 'Error code', optional: 'optional', alarmWhen: 'When did it start?', alarmMore: 'More details',
     markFaulty: 'The device is not working properly (mark as “Faulty”)',
     maintTitle: 'Log work', forProblem: 'For the problem', workDate: 'Date of work', workType: 'Type of work',
     whatFound: 'What did you find?', whatFoundPh: 'e.g. clogged filter', whatDone: 'What did you do?', whatDonePh: 'e.g. replaced filter, zero calibration',
     solved: 'The problem is solved', worksNow: 'The device works normally now', nextServiceQ: 'Next service',
-    moveTitle: 'Move or remove analyser', moveWhere: 'Where is it going?', toStorage: 'Out of station (storage / workshop)', moveDate: 'Date',
+    moveTitle: 'Move or remove device', moveWhere: 'Where is it going?', toStorage: 'Out of station (storage / workshop)', moveDate: 'Date',
     whyOut: 'Why is it removed?', current: 'current',
     login: 'Sign in', email: 'Email', password: 'Password', showPw: 'Show password', loginBtn: 'Sign in',
     noAccount: 'No account? Create one', haveAccount: 'Already have an account? Sign in', forgot: 'Forgot password?',
@@ -93,18 +95,20 @@ const TXT = {
     logout: 'Sign out', admin: 'Admin', home: 'Home',
     team: 'Team', waiting: 'Waiting for approval', approve: 'Approve', reject: 'Reject', makeAdmin: 'Make admin', makeTech: 'Make technician',
     deactivate: 'Deactivate', activate: 'Activate', inactive: 'inactive', role_admin: 'Admin', role_technician: 'Technician', you: 'you',
-    addStation: 'New station', stationCode: 'Station code', stationName: 'Name', stationLoc: 'Area', models: 'Analyser models',
+    addStation: 'New station', stationCode: 'Station code', stationName: 'Name', stationLoc: 'Area', models: 'Device types and models',
     family: 'Family', modelName: 'Model name', addModel: 'New model', confirmReject: 'Are you sure? Tap again to confirm.',
-    errSerialDup: 'This serial number already belongs to another analyser.', errRequired: 'Fill in the fields marked with an asterisk (*).',
+    errSerialDup: 'This serial number already belongs to another device.', errRequired: 'Fill in the fields marked with an asterisk (*).',
     errLogin: 'Wrong email or password.', errNotConfirmed: 'Your email is not confirmed yet. Open the email and tap the link.',
     errNet: 'No internet connection. Please try again.', errGeneric: 'Something went wrong', errPerm: 'You are not allowed to do this.',
-    notFound: 'Not found.', nothingToCheck: 'All analysers are checked.',
+    notFound: 'Not found.', nothingToCheck: 'All devices are checked.',
+    deviceType: 'Device type', whichModel: 'Which model?', modelUnknown: 'Unknown / not set', deviceTypes: 'Device types',
+    addType: 'New device type', typeName: 'Type name', badgeLbl: 'Short label', badgeHelp: 'Up to 8 characters. Shown in the dark box.', tb_device_types: 'device type', serialOpt: 'Serial number',
     role_editor: 'Sub-admin', role_viewer: 'Viewer', approveEditor: 'Approve as sub-admin', approveViewer: 'Approve as viewer',
     roleHelp: 'Sub-admin: adds and edits everything except approving members. Viewer: can only look.',
     viewOnly: 'View-only mode: you can see everything but cannot make changes.',
     changes: 'Changes', changesSub: 'Who changed what. Newest first.', allPeople: 'Everyone', noChanges: 'No changes yet.', showMore: 'Show more',
     act_insert: 'Added', act_update: 'Changed', act_delete: 'Deleted',
-    tb_instruments: 'analyser', tb_station_assignments: 'analyser placement', tb_alarm_incidents: 'problem', tb_maintenance_records: 'work record', tb_stations: 'station',
+    tb_instruments: 'device', tb_station_assignments: 'device placement', tb_alarm_incidents: 'problem', tb_maintenance_records: 'work record', tb_stations: 'station',
     tb_instrument_models: 'model', tb_team_members: 'team member', tb_spare_parts: 'spare part', tb_part_installations: 'part installation',
     editStation: 'Edit station', editStationBtn: 'Rename / change area', roleLbl: 'Role', activeLbl: 'Active', yes: 'Yes', no: 'No',
     removedOnLbl: 'Removed', resolvedAtLbl: 'Resolved', system: 'system',
@@ -121,8 +125,16 @@ const app = $('#app');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const STATUSES = ['operational', 'faulty', 'under_repair', 'spare', 'retired', 'unconfirmed'];
 const WORK = ['repair', 'preventive', 'calibration', 'inspection'];
-const FAMILIES = ['APNA', 'APMA', 'APSA', 'APOA', 'APDA'];
+let TYPES = [];   // device_types rows, loaded after sign-in
+const typeOf = code => TYPES.find(x => x.code === code) || { code, name: code, badge: code, sort_order: 999 };
+const typeSort = code => typeOf(code).sort_order;
+const isGenericModel = m => !m || /unconfirmed|δεν έχει οριστεί/i.test(m.model_name || '');
+const devName = m => typeOf(m.family).name;
+const modelLabel = m => isGenericModel(m) ? t('modelUnknown') : m.model_name;
+const badge = m => `<span class="fam">${esc(typeOf(m.family).badge)}</span>`;
+async function loadTypes() { TYPES = await q(sb.from('device_types').select('*').order('sort_order')); }
 const isPlaceholder = s => !s || /^x{3,}\d*$/i.test(s.trim());
+const isFakeSerial = s => !!s && /^x{3,}\d*$/i.test(s.trim());   // the xxxxx29-style placeholders from the first import
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const nowLocal = () => { const d = new Date(); return `${today()}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -243,7 +255,7 @@ async function loadPlacements() {
 async function loadOpenAlarms() {
   return q(sb.from('alarm_incidents').select('id, instrument_id').neq('status', 'resolved'));
 }
-const byFamily = (a, b) => FAMILIES.indexOf(a.instrument.model.family) - FAMILIES.indexOf(b.instrument.model.family);
+const byFamily = (a, b) => typeSort(a.instrument.model.family) - typeSort(b.instrument.model.family);
 
 /* ---------- Views: stations ---------- */
 async function viewHome() {
@@ -251,7 +263,7 @@ async function viewHome() {
   const alarmSet = new Set(alarms.map(a => a.instrument_id));
   const per = id => placements.filter(p => p.station_id === id);
   const stationCard = s => {
-    const ps = per(s.id), nA = ps.filter(p => alarmSet.has(p.instrument.id)).length, nC = ps.filter(p => p.instrument.status === 'unconfirmed' || isPlaceholder(p.instrument.serial_number)).length;
+    const ps = per(s.id), nA = ps.filter(p => alarmSet.has(p.instrument.id)).length, nC = ps.filter(p => p.instrument.status === 'unconfirmed' || isFakeSerial(p.instrument.serial_number)).length;
     return `<a class="card" href="#s/${s.id}"><span class="main"><span class="t1">${esc(s.name)}</span>
       <span class="t2">${esc(s.location || '')} · ${ps.length} ${ps.length === 1 ? t('analyser') : t('analysers')}</span>
       ${nA || nC ? `<span class="badges">${nA ? `<span class="chip c-alarm">⚠ ${nA} ${nA === 1 ? t('openAlarm') : t('openAlarms')}</span>` : ''}${nC ? `<span class="chip c-warn">${nC} ${t('toCheck')}</span>` : ''}</span>` : ''}
@@ -273,9 +285,9 @@ async function viewHome() {
 }
 function instCard(p, alarmSet, station) {
   const i = p.instrument;
-  return `<a class="card" href="#i/${i.id}"><span class="fam">${esc(i.model.family)}</span><span class="main">
-    <span class="t1">${serialText(i.serial_number)}</span>
-    <span class="t2">${esc(station ? station.name : i.model.model_name)}</span>
+  return `<a class="card" href="#i/${i.id}">${badge(i.model)}<span class="main">
+    <span class="t1">${esc(devName(i.model))}</span>
+    <span class="t2">${serialText(i.serial_number)}${station ? ' · ' + esc(station.name) : ''}</span>
     <span class="badges">${chip(i.status)}${alarmSet.has(i.id) ? `<span class="chip c-alarm">⚠ ${t('openAlarm')}</span>` : ''}</span>
     </span><span class="go">›</span></a>`;
 }
@@ -285,7 +297,7 @@ async function viewStation(id) {
   const alarmSet = new Set(alarms.map(a => a.instrument_id));
   const ps = placements.filter(p => p.station_id === id).sort(byFamily);
   app.innerHTML = `${backLink('#')}<h1>${esc(station.name)}</h1><p class="sub">${esc(station.location || '')}${station.code !== station.name ? ' · ' + esc(station.code) : ''}</p>
-    <div class="list">${ps.map(p => instCard({ ...p, instrument: p.instrument }, alarmSet, { name: p.instrument.model.model_name })).join('') || `<p class="empty">${t('noAnalysers')}</p>`}</div>
+    <div class="list">${ps.map(p => instCard(p, alarmSet, null)).join('') || `<p class="empty">${t('noAnalysers')}</p>`}</div>
     ${canEdit() ? `<div class="actions"><a class="btn light wide" href="#s/${id}/add"><span class="ic">＋</span>${t('addAnalyser')}</a>
       <a class="btn light wide" href="#s/${id}/edit">✏️ ${t('editStationBtn')}</a></div>` : ''}`;
 }
@@ -312,22 +324,48 @@ async function viewEditStation(id) {
 
 async function viewModels() {
   const models = await q(sb.from('instrument_models').select('*'));
-  models.sort((a, b) => FAMILIES.indexOf(a.family) - FAMILIES.indexOf(b.family) || a.model_name.localeCompare(b.model_name));
+  await loadTypes();
+  models.sort((a, b) => typeSort(a.family) - typeSort(b.family) || isGenericModel(a) - isGenericModel(b) || a.model_name.localeCompare(b.model_name));
   app.innerHTML = `${backLink('#')}<h1>${t('models')}</h1>
-    <div class="list">${models.map(m => `<form class="panel md" data-id="${m.id}" style="gap:10px" novalidate>
-      <div class="row"><span class="fam">${esc(m.family)}</span><input type="text" name="model_name" value="${esc(m.model_name)}" class="grow" aria-label="${t('modelName')}"></div>
+    <h2>${t('deviceTypes')}</h2>
+    <div class="list">${TYPES.map(ty => `<form class="panel ty" data-code="${esc(ty.code)}" style="gap:8px" novalidate>
+      <div class="row"><input type="text" name="badge" value="${esc(ty.badge)}" maxlength="8" style="width:7.5em;flex:none" aria-label="${t('badgeLbl')}">
+      <input type="text" name="name" value="${esc(ty.name)}" class="grow" aria-label="${t('typeName')}"></div>
+      <button class="small-btn blue" type="submit">${t('save')}</button></form>`).join('')}
+      <form class="panel" id="newTy" style="gap:10px" novalidate><b>${t('addType')}</b>
+        <label class="f">${t('typeName')} *<input type="text" name="name" autocomplete="off"></label>
+        <label class="f">${t('badgeLbl')} *<small>${t('badgeHelp')}</small><input type="text" name="badge" maxlength="8" autocomplete="off"></label>
+        <button class="btn" type="submit">＋ ${t('addType')}</button></form></div>
+    <h2>${t('model')}</h2>
+    <div class="list">${models.map(m => `<form class="panel md" data-id="${m.id}" style="gap:8px" novalidate>
+      <div class="row">${badge(m)}<span class="grow" style="font-weight:600">${esc(devName(m))}</span></div>
+      <input type="text" name="model_name" value="${isGenericModel(m) ? '' : esc(m.model_name)}" placeholder="${esc(t('modelUnknown'))}" aria-label="${t('modelName')}">
       <button class="small-btn blue" type="submit">${t('save')}</button></form>`).join('')}
       <form class="panel" id="newMd" style="gap:10px" novalidate><b>${t('addModel')}</b>
-        <div class="opts">${FAMILIES.map(fm => opt('family', fm, fm, false)).join('')}</div>
+        <label class="f">${t('deviceType')} *<select name="family"><option value=""></option>${TYPES.map(ty => `<option value="${esc(ty.code)}">${esc(ty.name)}</option>`).join('')}</select></label>
         <label class="f">${t('modelName')} *<input type="text" name="model_name" autocomplete="off"></label>
         <button class="btn" type="submit">＋ ${t('addModel')}</button></form></div>`;
+  app.querySelectorAll('form.ty').forEach(f => f.onsubmit = e => {
+    e.preventDefault(); if (!val(f, 'name') || !val(f, 'badge')) return formErr(f, t('errRequired'));
+    submitting(f, async () => { await q(sb.from('device_types').update({ name: val(f, 'name'), badge: val(f, 'badge') }).eq('code', f.dataset.code)); toast(t('saved')); viewModels(); });
+  });
+  $('#newTy').onsubmit = e => {
+    e.preventDefault(); const f = e.target; if (!val(f, 'name') || !val(f, 'badge')) return formErr(f, t('errRequired'));
+    submitting(f, async () => {
+      const code = 'T' + Date.now().toString(36).toUpperCase();
+      const sort = Math.max(0, ...TYPES.map(x => x.sort_order)) + 10;
+      await q(sb.from('device_types').insert({ code, name: val(f, 'name'), badge: val(f, 'badge'), sort_order: sort }));
+      await q(sb.from('instrument_models').insert({ family: code, manufacturer: null, model_name: '(δεν έχει οριστεί)' }));
+      toast(t('saved')); viewModels();
+    });
+  };
   app.querySelectorAll('form.md').forEach(f => f.onsubmit = e => {
-    e.preventDefault(); if (!val(f, 'model_name')) return formErr(f, t('errRequired'));
-    submitting(f, async () => { await q(sb.from('instrument_models').update({ model_name: val(f, 'model_name') }).eq('id', f.dataset.id)); toast(t('saved')); viewModels(); });
+    e.preventDefault();
+    submitting(f, async () => { await q(sb.from('instrument_models').update({ model_name: val(f, 'model_name') || '(δεν έχει οριστεί)' }).eq('id', f.dataset.id)); toast(t('saved')); viewModels(); });
   });
   $('#newMd').onsubmit = e => {
     e.preventDefault(); const f = e.target; if (!f.elements.family.value || !val(f, 'model_name')) return formErr(f, t('errRequired'));
-    submitting(f, async () => { await q(sb.from('instrument_models').insert({ family: f.elements.family.value, model_name: val(f, 'model_name') })); toast(t('saved')); viewModels(); });
+    submitting(f, async () => { await q(sb.from('instrument_models').insert({ family: f.elements.family.value, manufacturer: null, model_name: val(f, 'model_name') })); toast(t('saved')); viewModels(); });
   };
 }
 
@@ -367,7 +405,7 @@ async function viewInstrument(id) {
   if (!inst) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
   const who = uid => (team.find(m => m.user_id === uid) || {}).full_name || '';
   const open = alarms.filter(a => a.status !== 'resolved');
-  const needsCheck = inst.status === 'unconfirmed' || isPlaceholder(inst.serial_number);
+  const needsCheck = inst.status === 'unconfirmed' || isFakeSerial(inst.serial_number);
   const events = [
     ...alarms.map(a => ({ d: a.started_at, html: `<div class="ev alarm"><div class="h"><span>⚠ ${t('evAlarm')}: ${esc(a.alarm_message)}</span><span class="d">${fmtTime(a.started_at)}</span></div>
       <p>${a.alarm_code ? `<b>#</b> ${esc(a.alarm_code)} · ` : ''}${esc(t('al_' + a.status))}${a.reported_by ? ` · ${t('by')}: ${esc(who(a.reported_by))}` : ''}</p>
@@ -382,8 +420,8 @@ async function viewInstrument(id) {
   ].sort((a, b) => (b.d || '').localeCompare(a.d || ''));
 
   app.innerHTML = `${backLink(current ? '#s/' + current.station.id : '#')}
-    <div class="row"><span class="fam">${esc(inst.model.family)}</span><div class="grow"><h1>${serialText(inst.serial_number)}</h1>
-    <p class="sub" style="margin:0">${esc(current ? current.station.name : t('toStorage'))}</p></div></div>
+    <div class="row">${badge(inst.model)}<div class="grow"><h1>${esc(devName(inst.model))}</h1>
+    <p class="sub" style="margin:0">${serialText(inst.serial_number)} · ${esc(current ? current.station.name : t('toStorage'))}</p></div></div>
     ${open.map(a => `<div class="banner alarm"><b>⚠ ${t('problemOpen')}: ${esc(a.alarm_message)}</b>${fmtTime(a.started_at)}
       ${canEdit() ? `<a class="btn red" href="#i/${id}/work/${a.id}">🔧 ${t('fixBtn')}</a>` : ''}</div>`).join('')}
     ${needsCheck && !open.length ? `<div class="banner warn"><b>${t('checkTitle')}</b>${t('checkText')}${canEdit() ? `<a class="btn" href="#i/${id}/edit">${t('checkBtn')}</a>` : ''}</div>` : ''}
@@ -394,7 +432,8 @@ async function viewInstrument(id) {
     <div class="panel"><dl class="facts">
       <dt>${t('status')}</dt><dd>${chip(inst.status)}</dd>
       <dt>${t('serial')}</dt><dd>${serialText(inst.serial_number)}</dd>
-      <dt>${t('model')}</dt><dd>${esc(inst.model.model_name)}</dd>
+      <dt>${t('deviceType')}</dt><dd>${esc(devName(inst.model))}</dd>
+      <dt>${t('model')}</dt><dd>${esc(modelLabel(inst.model))}</dd>
       <dt>${t('station')}</dt><dd>${esc(current ? current.station.name : t('toStorage'))}</dd>
       <dt>${t('since')}</dt><dd>${current ? fmtDate(current.installed_on) : t('notSet')}</dd>
       <dt>${t('purchase')}</dt><dd>${fmtDate(inst.purchase_date)}</dd>
@@ -405,32 +444,49 @@ async function viewInstrument(id) {
 }
 
 /* ---------- Forms ---------- */
-async function modelOptions(selected) {
-  const models = await q(sb.from('instrument_models').select('*').order('family'));
-  models.sort((a, b) => FAMILIES.indexOf(a.family) - FAMILIES.indexOf(b.family));
-  return `<div class="opts">${models.map(m => opt('model_id', m.id, m.family + (/(unconfirmed)/.test(m.model_name) ? '' : ' · ' + m.model_name), m.id === selected)).join('')}</div>`;
+async function devicePicker(selectedModelId) {
+  const models = await q(sb.from('instrument_models').select('*'));
+  const sel = models.find(m => m.id === selectedModelId);
+  const used = TYPES.filter(ty => models.some(m => m.family === ty.code));
+  const html = `<div class="f"><label class="f">${t('deviceType')} *</label><div class="opts">${used.map(ty => opt('dtype', ty.code, ty.name, sel && sel.family === ty.code)).join('')}</div></div>
+    <div class="f" id="modelPick"></div>`;
+  const wire = form => {
+    const draw = () => {
+      const code = form.elements.dtype.value, box = form.querySelector('#modelPick');
+      const ms = models.filter(m => m.family === code).sort((a, b) => isGenericModel(a) - isGenericModel(b) || a.model_name.localeCompare(b.model_name));
+      if (!ms.length) { box.innerHTML = ''; return; }
+      if (ms.length === 1) { box.innerHTML = `<input type="hidden" name="model_id" value="${esc(ms[0].id)}">`; return; }
+      const pick = ms.find(m => sel && m.id === sel.id) || ms.find(isGenericModel) || ms[0];
+      box.innerHTML = `<label class="f">${t('whichModel')} *</label><div class="opts one">${ms.map(m => opt('model_id', m.id, modelLabel(m), m.id === pick.id)).join('')}</div>`;
+    };
+    form.querySelectorAll('input[name=dtype]').forEach(r => r.addEventListener('change', draw));
+    draw();
+  };
+  return { html, wire };
 }
 const statusOptions = sel => `<div class="opts">${STATUSES.map(s => opt('status', s, t('st_' + s), s === sel)).join('')}</div>`;
 
 async function viewEditInstrument(id) {
   const { inst } = await loadInstrument(id);
   if (!inst) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
+  const dp = await devicePicker(inst.model_id);
   app.innerHTML = `${backLink('#i/' + id)}<h1>${t('editTitle')}</h1>
     <form id="f" novalidate>
-      <label class="f">${t('serial')} *<small>${t('serialHelp')}</small>
+      <label class="f">${t('serialOpt')}<small>${t('serialHelp')}</small>
         <input type="text" name="serial" value="${isPlaceholder(inst.serial_number) ? '' : esc(inst.serial_number)}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
       <div class="f"><label class="f">${t('status')} *</label>${statusOptions(inst.status === 'unconfirmed' ? '' : inst.status)}</div>
-      <div class="f"><label class="f">${t('model')} *</label>${await modelOptions(inst.model_id)}</div>
+      ${dp.html}
       <label class="f">${t('purchase')} <small>${t('optional')}</small><input type="date" name="purchase" value="${esc(inst.purchase_date || '')}"></label>
       <label class="f">${t('notes')} <small>${t('optional')}</small><textarea name="notes">${esc(inst.notes || '')}</textarea></label>
       <button class="btn green" type="submit">${t('save')}</button><a class="btn light" href="#i/${id}">${t('cancel')}</a>
     </form>`;
+  dp.wire($('#f'));
   $('#f').onsubmit = e => {
     e.preventDefault(); const f = e.target;
-    const serial = val(f, 'serial'), status = f.elements.status.value, model = f.elements.model_id.value;
-    if (!serial || !status || !model) return formErr(f, t('errRequired'));
+    const serial = val(f, 'serial'), status = f.elements.status.value, model = f.elements.model_id ? f.elements.model_id.value : '';
+    if (!status || !model) return formErr(f, t('errRequired'));
     submitting(f, async () => {
-      await q(sb.from('instruments').update({ serial_number: serial, status, model_id: model, purchase_date: val(f, 'purchase') || null, notes: val(f, 'notes') || null }).eq('id', id));
+      await q(sb.from('instruments').update({ serial_number: serial || null, status, model_id: model, purchase_date: val(f, 'purchase') || null, notes: val(f, 'notes') || null }).eq('id', id));
       toast(t('saved')); location.hash = 'i/' + id;
     });
   };
@@ -439,19 +495,21 @@ async function viewEditInstrument(id) {
 async function viewAddInstrument(stationId) {
   const station = await q(sb.from('stations').select('*').eq('id', stationId).maybeSingle());
   if (!station) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
+  const dp = await devicePicker(null);
   app.innerHTML = `${backLink('#s/' + stationId)}<h1>${t('addTitle')}</h1><p class="sub">${esc(station.name)}</p>
     <form id="f" novalidate>
-      <div class="f"><label class="f">${t('model')} *</label>${await modelOptions(null)}</div>
-      <label class="f">${t('serial')} *<small>${t('serialHelp')}</small><input type="text" name="serial" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      ${dp.html}
+      <label class="f">${t('serialOpt')}<small>${t('serialHelp')}</small><input type="text" name="serial" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
       <div class="f"><label class="f">${t('status')} *</label>${statusOptions('operational')}</div>
       <label class="f">${t('installedOn')} *<input type="date" name="installed" value="${today()}"></label>
       <label class="f">${t('notes')} <small>${t('optional')}</small><textarea name="notes"></textarea></label>
       <button class="btn green" type="submit">${t('save')}</button><a class="btn light" href="#s/${stationId}">${t('cancel')}</a>
     </form>`;
+  dp.wire($('#f'));
   $('#f').onsubmit = e => {
     e.preventDefault(); const f = e.target;
-    const serial = val(f, 'serial'), status = f.elements.status.value, model = f.elements.model_id.value, installed = val(f, 'installed');
-    if (!serial || !status || !model || !installed) return formErr(f, t('errRequired'));
+    const serial = val(f, 'serial'), status = f.elements.status.value, model = f.elements.model_id ? f.elements.model_id.value : '', installed = val(f, 'installed');
+    if (!status || !model || !installed) return formErr(f, t('errRequired'));
     submitting(f, async () => {
       const newId = await q(sb.rpc('add_instrument_to_station', { p_station_id: stationId, p_model_id: model, p_serial: serial, p_status: status, p_installed_on: installed, p_notes: val(f, 'notes') || null }));
       toast(t('saved')); location.hash = 'i/' + newId;
@@ -462,7 +520,7 @@ async function viewAddInstrument(stationId) {
 async function viewAlarmForm(id) {
   const { inst, current } = await loadInstrument(id);
   if (!inst) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
-  app.innerHTML = `${backLink('#i/' + id)}<h1>${t('alarmTitle')}</h1><p class="sub">${esc(inst.model.family)} · ${isPlaceholder(inst.serial_number) ? '' : esc(inst.serial_number) + ' · '}${esc(current ? current.station.name : '')}</p>
+  app.innerHTML = `${backLink('#i/' + id)}<h1>${t('alarmTitle')}</h1><p class="sub">${esc(devName(inst.model))} · ${isPlaceholder(inst.serial_number) ? '' : esc(inst.serial_number) + ' · '}${esc(current ? current.station.name : '')}</p>
     <form id="f" novalidate>
       <label class="f">${t('alarmMsg')} *<textarea name="msg" placeholder="${esc(t('alarmMsgPh'))}"></textarea></label>
       <label class="f">${t('alarmCode')} <small>${t('optional')}</small><input type="text" name="code" autocomplete="off"></label>
@@ -488,7 +546,7 @@ async function viewWorkForm(id, alarmId) {
   if (!inst) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
   const openAlarms = alarm ? [] : await q(sb.from('alarm_incidents').select('id, alarm_message, started_at').eq('instrument_id', id).neq('status', 'resolved'));
   if (!alarm && openAlarms.length === 1) { location.replace('#i/' + id + '/work/' + openAlarms[0].id); return; }
-  app.innerHTML = `${backLink('#i/' + id)}<h1>${t('maintTitle')}</h1><p class="sub">${esc(inst.model.family)} · ${isPlaceholder(inst.serial_number) ? '' : esc(inst.serial_number) + ' · '}${esc(current ? current.station.name : '')}</p>
+  app.innerHTML = `${backLink('#i/' + id)}<h1>${t('maintTitle')}</h1><p class="sub">${esc(devName(inst.model))} · ${isPlaceholder(inst.serial_number) ? '' : esc(inst.serial_number) + ' · '}${esc(current ? current.station.name : '')}</p>
     ${alarm ? `<div class="banner alarm"><b>${t('forProblem')}:</b>${esc(alarm.alarm_message)} · ${fmtTime(alarm.started_at)}</div>` : ''}
     <form id="f" novalidate>
       ${openAlarms.length > 1 ? `<div class="f"><label class="f">${t('forProblem')}</label><div class="opts one">${opt('alarm', '', '—', true)}${openAlarms.map(a => opt('alarm', a.id, a.alarm_message + ' · ' + fmtDate(a.started_at), false)).join('')}</div></div>` : ''}
@@ -520,7 +578,7 @@ async function viewWorkForm(id, alarmId) {
 async function viewMove(id) {
   const [{ inst, current }, stations] = await Promise.all([loadInstrument(id), q(sb.from('stations').select('*').order('code'))]);
   if (!inst) { app.innerHTML = `${backLink('#')}<p class="empty">${t('notFound')}</p>`; return; }
-  app.innerHTML = `${backLink('#i/' + id)}<h1>${t('moveTitle')}</h1><p class="sub">${esc(inst.model.family)} · ${serialText(inst.serial_number)}</p>
+  app.innerHTML = `${backLink('#i/' + id)}<h1>${t('moveTitle')}</h1><p class="sub">${esc(devName(inst.model))} · ${serialText(inst.serial_number)}</p>
     <form id="f" novalidate>
       <div class="f"><label class="f">${t('moveWhere')} *</label><div class="opts one">
         ${opt('dest', 'out', '📦 ' + t('toStorage'), false)}
@@ -577,7 +635,7 @@ async function viewAdmin() {
 const FIELD_LBL = { serial_number: 'serial', status: 'status', model_id: 'model', purchase_date: 'purchase', notes: 'notes', name: 'stationName', location: 'stationLoc',
   code: 'stationCode', model_name: 'modelName', installed_on: 'installedOn', removed_on: 'removedOnLbl', station_id: 'station', role: 'roleLbl', active: 'activeLbl',
   full_name: 'fullName', alarm_message: 'evAlarm', alarm_code: 'alarmCode', started_at: 'alarmWhen', resolved_at: 'resolvedAtLbl', root_cause: 'cause', solution: 'solution',
-  problem_description: 'alarmMore', findings: 'found', work_performed: 'done', work_type: 'workType', performed_on: 'workDate', next_service_on: 'nextService' };
+  problem_description: 'alarmMore', badge: 'badgeLbl', family: 'deviceType', findings: 'found', work_performed: 'done', work_type: 'workType', performed_on: 'workDate', next_service_on: 'nextService' };
 const SKIP_FIELDS = ['id', 'created_at', 'user_id', 'instrument_id', 'technician_id', 'technician_name', 'reported_by', 'alarm_incident_id', 'email'];
 async function viewChanges() {
   const [rows, stations, models, insts] = await Promise.all([
@@ -586,11 +644,12 @@ async function viewChanges() {
     q(sb.from('instruments').select('id, serial_number, model_id'))
   ]);
   const stName = id => (stations.find(x => x.id === id) || {}).name || '?';
-  const fam = id => (models.find(x => x.id === id) || {}).family || '';
+  const fam = id => typeOf((models.find(x => x.id === id) || {}).family).name;
   const instLabel = (id, fallback) => { const i = insts.find(x => x.id === id) || fallback; return i ? `${fam(i.model_id)} ${isPlaceholder(i.serial_number) ? '(' + t('noSerial') + ')' : i.serial_number}` : '?'; };
   const fmtVal = (tbl, k, v) => {
     if (v === null || v === undefined || v === '') return t('notSet');
-    if (k === 'model_id') return fam(v); if (k === 'station_id') return stName(v);
+    if (k === 'model_id') { const m = models.find(x => x.id === v); return m ? `${fam(v)} · ${modelLabel(m)}` : '?'; }
+    if (k === 'station_id') return stName(v); if (k === 'family') return typeOf(v).name;
     if (k === 'status') return t((tbl === 'alarm_incidents' ? 'al_' : 'st_') + v);
     if (k === 'role') return t('role_' + v); if (k === 'work_type') return t('wt_' + v); if (k === 'active') return v ? t('yes') : t('no');
     if (/_at$/.test(k)) return fmtTime(v); if (/_on$|_date$/.test(k)) return fmtDate(v);
@@ -604,7 +663,8 @@ async function viewChanges() {
       case 'alarm_incidents': return `${instLabel(d.instrument_id)}: ${d.alarm_message || ''}`;
       case 'maintenance_records': return `${instLabel(d.instrument_id)}: ${t('wt_' + d.work_type)}`;
       case 'part_installations': return instLabel(d.instrument_id);
-      case 'stations': return d.name; case 'instrument_models': return `${d.family} ${d.model_name}`;
+      case 'stations': return d.name; case 'instrument_models': return `${typeOf(d.family).name} · ${modelLabel(d)}`;
+      case 'device_types': return d.name;
       case 'team_members': return d.full_name; case 'spare_parts': return d.part_number;
       default: return '';
     }
@@ -696,7 +756,7 @@ function viewPending() {
 /* ---------- Start ---------- */
 sb.auth.onAuthStateChange(evt => { if (evt === 'PASSWORD_RECOVERY') { recovering = true; route(); } });
 async function boot() {
-  try { await loadMe(); } catch (e) { console.error(e); }
+  try { await loadMe(); if (me && me.active) await loadTypes(); } catch (e) { console.error(e); }
   applyLang();
   if (location.hash.includes('access_token') || location.hash.includes('error')) history.replaceState(null, '', location.pathname);
   await route();

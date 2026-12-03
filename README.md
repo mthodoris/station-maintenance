@@ -5,7 +5,8 @@ A phone-friendly web app for logging maintenance on air-quality analysers. It us
 
 ## What technicians can do
 - See every station and the analysers in it
-- Add an analyser to a station, edit its serial number, status and model
+- Add an analyser or any other station device (BTX, data logger, GSM modem, A/C, rain gauge,
+  wind speed/direction, evaporimeter, solar radiation, sampling systems…) and edit its serial number, status and model
 - Report a problem (alarm) and then log the repair that fixed it
 - Log any other work: preventive maintenance, calibration, inspection
 - Move an analyser to another station or out to storage
@@ -39,3 +40,8 @@ Plain static files, with no build step. Published with GitHub Pages from the `ma
 
 The key in `app.js` is Supabase's *publishable* key, which is meant to be public. Who can see and
 change what is enforced in the database by row-level security.
+
+## Device types
+Device types live in the `device_types` table (16 to start: the five Horiba analyser families plus
+the other station equipment). Sub-admins can add more types and models in the app under
+menu → Device types and models. Serial numbers are optional, because some equipment has none.
