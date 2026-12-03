@@ -44,5 +44,6 @@ computer-savvy. Keep the UI simple: big buttons, few words, plain Greek.
 - Before cleanup, check `audit_log` for real users' changes and never delete those.
 
 ## Git
+- Every release: bump the `?v=` version on `app.js` and `style.css` in `index.html`, or phones keep the cached old version.
 - Commit on `main` and push (`git -c push.negotiate=true push origin main`); Pages deploys from it.
 - GitHub Pages settings and Supabase Auth settings can't be changed from the session; the owner does those.
