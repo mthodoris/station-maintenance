@@ -93,3 +93,5 @@ textarea{min-height:110px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 20px;border-radius:12px;font-weight:600;z-index:10;max-width:calc(100% - 32px);text-align:center}
 .toast.bad{background:var(--red)}
 .center{text-align:center}
+.calgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+input.bad{border-color:var(--red)!important;background:var(--redbg)}

@@ -12,6 +12,10 @@ A phone-friendly web app for logging maintenance on air-quality analysers. It us
 - Move an analyser to another station or out to storage
 - See each analyser's full history
 - Keep manuals and documents (PDF, photos, Word, Excel) in a shared library, linked to device types
+- Record station calibrations: pick the Word (.docx) calibration sheet and the form fills itself in
+  (zero/span values per gas, cylinder pressures), or type them by hand. The original sheet is kept.
+- See gas cylinder pressures per station; a cylinder below the limit (default 30 bar, set on the
+  "Device types and models" page) shows in red on the station list
 
 ## Roles
 | Role | Can see | Can add / edit | Can approve members |
@@ -35,8 +39,8 @@ values. Everyone can read it in the app under menu → Changes; nobody can edit 
 Plain static files, with no build step. Published with GitHub Pages from the `main` branch.
 
 ## Files
-- `index.html`, `style.css`, `app.js`: the app
-- `vendor/`: the Supabase JavaScript library (v2.45.4, MIT licence)
+- `index.html`, `style.css`, `app.js`, `calibration.js`: the app
+- `vendor/`: the Supabase JavaScript library (v2.45.4, MIT licence) and JSZip (v3.10.1, MIT licence, reads .docx files)
 - `manifest.webmanifest`, `icon*`: lets phones add the app to the home screen
 
 The key in `app.js` is Supabase's *publishable* key, which is meant to be public. Who can see and

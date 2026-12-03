@@ -4,7 +4,8 @@ A phone-first web app (Greek default, English toggle) used by field technicians 
 computer-savvy. Keep the UI simple: big buttons, few words, plain Greek.
 
 ## Stack
-- Static files only, no build step: `index.html`, `style.css`, `app.js`, `vendor/supabase-2.45.4.js` (bundled, not CDN).
+- Static files only, no build step: `index.html`, `style.css`, `app.js`, `calibration.js` (calibration sheets + cylinders; loaded before app.js),
+  `vendor/supabase-2.45.4.js`, `vendor/jszip-3.10.1.min.js` (lazy-loaded to read .docx). All bundled, not CDN.
 - Hosted on GitHub Pages from `main`: https://mthodoris.github.io/station-maintenance/ (live ~1–2 min after push).
 - Database: Supabase project **ntvpfcbmcpdozqyxplpp** ("Air Pollution Maintenance", eu-central-1).
   Free plan: it pauses after ~1 week idle; restore it before working.
@@ -17,7 +18,11 @@ computer-savvy. Keep the UI simple: big buttons, few words, plain Greek.
   `documents` (manuals; files in the private Storage bucket `manuals`, 50 MB limit, opened via signed URLs).
 - The 38 original devices have placeholder serials like `xxxxx29` and status `unconfirmed`. These are real data; don't delete them.
 - Generic models are named "(δεν έχει οριστεί)" or "... (exact model unconfirmed)"; the app shows them as "Unknown".
-- RPCs (security invoker): `add_instrument_to_station`, `move_instrument`.
+- `calibrations` (one per station+date) → `calibration_values` (parameter NO/NO2/NOx/SO2/CO/O3, 9 zero/span columns, linked to the station's device
+  of that family) and `calibration_cylinders` (gas, pressure_bar). `app_settings.cylinder_low_bar` (default 30) = red warning limit.
+  `documents.kind` is `manual` or `calibration_sheet` (original .docx, stored under `calibrations/<station>/` in the same bucket).
+- The .docx parser (`readCalibrationDocx`) expects the ENVIROSYS "Δελτίο Βαθμονόμησης Σταθμού" template; sheets use Greek look-alike letters (ΝΟ).
+- RPCs (security invoker): `add_instrument_to_station`, `move_instrument`, `save_calibration(p jsonb)`.
 
 ## Roles and security
 - `team_members.role`: `viewer` (read only), `editor` (sub-admin: edits everything), `admin` (also approves members).

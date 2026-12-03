@@ -64,7 +64,21 @@ const TXT = {
     tb_instrument_models: 'μοντέλου', tb_team_members: 'μέλους ομάδας', tb_spare_parts: 'ανταλλακτικού', tb_part_installations: 'τοποθέτησης ανταλλακτικού',
     editStation: 'Αλλαγή στοιχείων σταθμού', editStationBtn: 'Αλλαγή ονόματος / περιοχής', roleLbl: 'Ρόλος', activeLbl: 'Ενεργός', yes: 'Ναι', no: 'Όχι',
     removedOnLbl: 'Αφαιρέθηκε', resolvedAtLbl: 'Λύθηκε', system: 'σύστημα',
-    newStationTitle: 'Νέος σταθμός', codeHelp: 'Σύντομο όνομα, π.χ. MAM14. Αν το αφήσετε κενό, θα χρησιμοποιηθεί το όνομα.', errStationDup: 'Υπάρχει ήδη σταθμός με αυτόν τον κωδικό.'
+    newStationTitle: 'Νέος σταθμός', codeHelp: 'Σύντομο όνομα, π.χ. MAM14. Αν το αφήσετε κενό, θα χρησιμοποιηθεί το όνομα.', errStationDup: 'Υπάρχει ήδη σταθμός με αυτόν τον κωδικό.',
+    calibrations: 'Βαθμονομήσεις', calTitle: 'Βαθμονόμηση', calNew: 'Νέα βαθμονόμηση', calFromFile: 'Από αρχείο Word (.docx)',
+    calFromFileHelp: 'Διαλέξτε το δελτίο βαθμονόμησης. Η φόρμα θα γεμίσει μόνη της. Ελέγξτε και πατήστε Αποθήκευση. Μπορείτε και να τη συμπληρώσετε με το χέρι.',
+    readingFile: 'Διαβάζω το αρχείο…', calRead: 'Το αρχείο διαβάστηκε. Ελέγξτε τις τιμές και πατήστε Αποθήκευση.',
+    calNotTemplate: 'Δεν μπόρεσα να διαβάσω αυτό το αρχείο. Πρέπει να είναι δελτίο βαθμονόμησης σε μορφή .docx. Συμπληρώστε τη φόρμα με το χέρι.',
+    calStationGuess: 'Στο αρχείο γράφει σταθμός', calStationNotFound: 'Δεν βρέθηκε. Διαλέξτε σταθμό από τη λίστα.',
+    calDate: 'Ημερομηνία μετρήσεων', calTech: 'Υπεύθυνος βαθμονόμησης', calClient: 'Πελάτης / Έργο', calLocation: 'Τοποθεσία',
+    calReport: 'Σχετικό Service Report', calRemarks: 'Παρατηρήσεις', calValues: 'Τιμές', calSheet: 'Το αρχικό δελτίο', calSheetTitle: 'Δελτίο βαθμονόμησης',
+    zero: 'Μηδέν (Zero)', span: 'Span', c_initial: 'Αρχική τιμή', c_final: 'Τελική τιμή', c_before: 'Μέτρηση πριν τη ρύθμιση', c_after: 'Μέτρηση μετά τη ρύθμιση', c_theoretical: 'Θεωρητική συγκέντρωση',
+    reading: 'μέτρηση', value: 'τιμή', theoretical: 'θεωρητική',
+    cylinders: 'Φιάλες αερίων', addCyl: 'Άλλη φιάλη', cylGas: 'Αέριο', cylBar: 'Πίεση (bar)', cylMeasured: 'μέτρηση', noCyl: 'Δεν έχουν καταγραφεί φιάλες.',
+    lowCyl: 'φιάλη χαμηλή', lowCyls: 'φιάλες χαμηλές', cylLimit: 'Όριο χαμηλής πίεσης φιάλης (bar)', cylLimitHelp: 'Κάτω από αυτή την τιμή η φιάλη εμφανίζεται με κόκκινο.',
+    noCals: 'Δεν υπάρχουν βαθμονομήσεις ακόμα.', notLinked: 'χωρίς συσκευή', errNumber: 'Κάποια τιμή δεν είναι αριθμός. Διορθώστε το κόκκινο πεδίο.',
+    errNoValues: 'Συμπληρώστε τουλάχιστον μία τιμή ή φιάλη.', errCalDup: 'Υπάρχει ήδη βαθμονόμηση για αυτόν τον σταθμό αυτή την ημερομηνία.',
+    tb_calibrations: 'βαθμονόμησης', tb_calibration_values: 'τιμής βαθμονόμησης', tb_calibration_cylinders: 'φιάλης', tb_app_settings: 'ρύθμισης'
   },
   en: {
     app: 'Station Maintenance', back: 'Back', save: 'Save', saving: 'Saving…', cancel: 'Cancel', saved: 'Saved ✓',
@@ -124,7 +138,21 @@ const TXT = {
     tb_instrument_models: 'model', tb_team_members: 'team member', tb_spare_parts: 'spare part', tb_part_installations: 'part installation',
     editStation: 'Edit station', editStationBtn: 'Rename / change area', roleLbl: 'Role', activeLbl: 'Active', yes: 'Yes', no: 'No',
     removedOnLbl: 'Removed', resolvedAtLbl: 'Resolved', system: 'system',
-    newStationTitle: 'New station', codeHelp: 'Short name, e.g. MAM14. If left empty, the name is used.', errStationDup: 'A station with this code already exists.'
+    newStationTitle: 'New station', codeHelp: 'Short name, e.g. MAM14. If left empty, the name is used.', errStationDup: 'A station with this code already exists.',
+    calibrations: 'Calibrations', calTitle: 'Calibration', calNew: 'New calibration', calFromFile: 'From a Word file (.docx)',
+    calFromFileHelp: 'Choose the calibration sheet. The form fills itself in. Check it and tap Save. You can also fill it in by hand.',
+    readingFile: 'Reading the file…', calRead: 'The file was read. Check the values and tap Save.',
+    calNotTemplate: 'Could not read this file. It must be a calibration sheet in .docx format. Fill in the form by hand.',
+    calStationGuess: 'The file says station', calStationNotFound: 'Not found. Choose a station from the list.',
+    calDate: 'Measurement date', calTech: 'Calibrated by', calClient: 'Client / Project', calLocation: 'Location',
+    calReport: 'Related service report', calRemarks: 'Remarks', calValues: 'Values', calSheet: 'Original sheet', calSheetTitle: 'Calibration sheet',
+    zero: 'Zero', span: 'Span', c_initial: 'Initial value', c_final: 'Final value', c_before: 'Measured before adjustment', c_after: 'Measured after adjustment', c_theoretical: 'Theoretical concentration',
+    reading: 'measured', value: 'value', theoretical: 'theoretical',
+    cylinders: 'Gas cylinders', addCyl: 'Another cylinder', cylGas: 'Gas', cylBar: 'Pressure (bar)', cylMeasured: 'measured', noCyl: 'No cylinders recorded.',
+    lowCyl: 'cylinder low', lowCyls: 'cylinders low', cylLimit: 'Low cylinder pressure limit (bar)', cylLimitHelp: 'Below this value the cylinder is shown in red.',
+    noCals: 'No calibrations yet.', notLinked: 'no device', errNumber: 'A value is not a number. Fix the red field.',
+    errNoValues: 'Fill in at least one value or cylinder.', errCalDup: 'There is already a calibration for this station on this date.',
+    tb_calibrations: 'calibration', tb_calibration_values: 'calibration value', tb_calibration_cylinders: 'cylinder', tb_app_settings: 'setting'
   }
 };
 let lang = 'el';
@@ -236,10 +264,12 @@ const routes = [
   [/^changes$/, viewChanges],
   [/^docs$/, viewDocs],
   [/^docs\/new(?:\/([\w-]+))?$/, viewUploadDoc],
+  [/^cal\/new(?:\/([\w-]+))?$/, viewCalibrationForm],
+  [/^c\/([\w-]+)$/, viewCalibration],
   [/^admin$/, viewAdmin]
 ];
 // Screens that change data: viewers are sent back to the station list.
-const EDIT_ROUTES = [/\/add$/, /\/edit$/, /\/alarm$/, /\/work/, /\/move$/, /^new-station$/, /^models$/, /^docs\/new/];
+const EDIT_ROUTES = [/\/add$/, /\/edit$/, /\/alarm$/, /\/work/, /\/move$/, /^new-station$/, /^models$/, /^docs\/new/, /^cal\/new/];
 async function route() {
   window.scrollTo(0, 0);
   if (recovering) return viewNewPassword();
@@ -273,14 +303,15 @@ const byFamily = (a, b) => typeSort(a.instrument.model.family) - typeSort(b.inst
 
 /* ---------- Views: stations ---------- */
 async function viewHome() {
-  const [stations, placements, alarms] = await Promise.all([q(sb.from('stations').select('*').order('code')), loadPlacements(), loadOpenAlarms()]);
+  const [stations, placements, alarms, cyls] = await Promise.all([q(sb.from('stations').select('*').order('code')), loadPlacements(), loadOpenAlarms(), latestCylinders()]);
   const alarmSet = new Set(alarms.map(a => a.instrument_id));
   const per = id => placements.filter(p => p.station_id === id);
   const stationCard = s => {
     const ps = per(s.id), nA = ps.filter(p => alarmSet.has(p.instrument.id)).length, nC = ps.filter(p => p.instrument.status === 'unconfirmed' || isFakeSerial(p.instrument.serial_number)).length;
+    const nL = cyls.filter(c => c.station_id === s.id && isLow(c.pressure_bar)).length;
     return `<a class="card" href="#s/${s.id}"><span class="main"><span class="t1">${esc(s.name)}</span>
       <span class="t2">${esc(s.location || '')} · ${ps.length} ${ps.length === 1 ? t('analyser') : t('analysers')}</span>
-      ${nA || nC ? `<span class="badges">${nA ? `<span class="chip c-alarm">⚠ ${nA} ${nA === 1 ? t('openAlarm') : t('openAlarms')}</span>` : ''}${nC ? `<span class="chip c-warn">${nC} ${t('toCheck')}</span>` : ''}</span>` : ''}
+      ${nA || nC || nL ? `<span class="badges">${nA ? `<span class="chip c-alarm">⚠ ${nA} ${nA === 1 ? t('openAlarm') : t('openAlarms')}</span>` : ''}${nL ? `<span class="chip c-alarm">🛢 ${nL} ${nL === 1 ? t('lowCyl') : t('lowCyls')}</span>` : ''}${nC ? `<span class="chip c-warn">${nC} ${t('toCheck')}</span>` : ''}</span>` : ''}
       </span><span class="go">›</span></a>`;
   };
   app.innerHTML = `${canEdit() ? '' : `<div class="banner warn">${t('viewOnly')}</div>`}<h1>${t('stations')}</h1>
@@ -313,7 +344,8 @@ async function viewStation(id) {
   app.innerHTML = `${backLink('#')}<h1>${esc(station.name)}</h1><p class="sub">${esc(station.location || '')}${station.code !== station.name ? ' · ' + esc(station.code) : ''}</p>
     <div class="list">${ps.map(p => instCard(p, alarmSet, null)).join('') || `<p class="empty">${t('noAnalysers')}</p>`}</div>
     ${canEdit() ? `<div class="actions"><a class="btn light wide" href="#s/${id}/add"><span class="ic">＋</span>${t('addAnalyser')}</a>
-      <a class="btn light wide" href="#s/${id}/edit">✏️ ${t('editStationBtn')}</a></div>` : ''}`;
+      <a class="btn light wide" href="#s/${id}/edit">✏️ ${t('editStationBtn')}</a></div>` : ''}
+    ${await stationCalibrationSection(id)}`;
 }
 
 async function viewEditStation(id) {
@@ -373,6 +405,14 @@ async function viewModels() {
       toast(t('saved')); viewModels();
     });
   };
+  app.insertAdjacentHTML('beforeend', `<h2>🛢 ${t('cylinders')}</h2><form class="panel" id="cylLim" style="gap:8px" novalidate>
+    <label class="f">${t('cylLimit')}<small>${t('cylLimitHelp')}</small><input type="text" inputmode="decimal" name="v" value="${esc(SETTINGS.cylinder_low_bar)}"></label>
+    <button class="btn" type="submit">${t('save')}</button></form>`);
+  $('#cylLim').onsubmit = e => {
+    e.preventDefault(); const f = e.target, n = parseNum(val(f, 'v'));
+    if (n === null || Number.isNaN(n) || n < 0) return formErr(f, t('errNumber'));
+    submitting(f, async () => { await q(sb.from('app_settings').update({ value: String(n) }).eq('key', 'cylinder_low_bar')); SETTINGS.cylinder_low_bar = n; toast(t('saved')); viewModels(); });
+  };
   app.querySelectorAll('form.md').forEach(f => f.onsubmit = e => {
     e.preventDefault();
     submitting(f, async () => { await q(sb.from('instrument_models').update({ model_name: val(f, 'model_name') || '(δεν έχει οριστεί)' }).eq('id', f.dataset.id)); toast(t('saved')); viewModels(); });
@@ -430,10 +470,11 @@ async function viewInstrument(id) {
     ...placements.flatMap(p => [
       p.installed_on && { d: p.installed_on + 'T00:00', html: `<div class="ev move"><div class="h"><span>📍 ${t('evIn')}: ${esc(p.station.name)}</span><span class="d">${fmtDate(p.installed_on)}</span></div></div>` },
       p.removed_on && { d: p.removed_on + 'T00:01', html: `<div class="ev move"><div class="h"><span>📤 ${t('evOut')}: ${esc(p.station.name)}</span><span class="d">${fmtDate(p.removed_on)}</span></div></div>` }
-    ].filter(Boolean))
+    ].filter(Boolean)),
+    ...(await deviceCalibrationEvents(id))
   ].sort((a, b) => (b.d || '').localeCompare(a.d || ''));
 
-  const docs = await q(sb.from('documents').select('*').eq('device_type', inst.model.family).or(`model_id.is.null,model_id.eq.${inst.model_id}`).order('title'));
+  const docs = await q(sb.from('documents').select('*').eq('kind', 'manual').eq('device_type', inst.model.family).or(`model_id.is.null,model_id.eq.${inst.model_id}`).order('title'));
   const urls = await signUrls(docs);
   app.innerHTML = `${backLink(current ? '#s/' + current.station.id : '#')}
     <div class="row">${badge(inst.model)}<div class="grow"><h1>${esc(devName(inst.model))}</h1>
@@ -669,7 +710,7 @@ function docCard(d, urls, models) {
     ${me.role === 'admin' ? `<button class="small-btn red" data-deldoc="${d.id}" type="button">${t('delete')}</button>` : ''}</div>`;
 }
 async function viewDocs() {
-  const [docs, models] = await Promise.all([q(sb.from('documents').select('*').order('title')), q(sb.from('instrument_models').select('*'))]);
+  const [docs, models] = await Promise.all([q(sb.from('documents').select('*').eq('kind', 'manual').order('title')), q(sb.from('instrument_models').select('*'))]);
   const urls = await signUrls(docs);
   app.innerHTML = `${backLink('#')}<h1>📚 ${t('docs')}</h1><p class="sub">${t('docsSub')}</p>
     ${canEdit() ? `<div class="actions" style="margin-top:0"><a class="btn wide" href="#docs/new">＋ ${t('uploadDoc')}</a></div>` : ''}
@@ -770,6 +811,10 @@ async function viewChanges() {
       case 'stations': return d.name; case 'instrument_models': return `${typeOf(d.family).name} · ${modelLabel(d)}`;
       case 'device_types': return d.name;
       case 'documents': return `${d.title} (${d.file_name})`;
+      case 'calibrations': return `${stName(d.station_id)} · ${fmtDate(d.performed_on)}`;
+      case 'calibration_values': return prettyGas(d.parameter || '');
+      case 'calibration_cylinders': return `${prettyGas(d.gas || '')}: ${fmtNum(d.pressure_bar)} bar`;
+      case 'app_settings': return `${d.key} = ${d.value}`;
       case 'team_members': return d.full_name; case 'spare_parts': return d.part_number;
       default: return '';
     }
@@ -861,7 +906,7 @@ function viewPending() {
 /* ---------- Start ---------- */
 sb.auth.onAuthStateChange(evt => { if (evt === 'PASSWORD_RECOVERY') { recovering = true; route(); } });
 async function boot() {
-  try { await loadMe(); if (me && me.active) await loadTypes(); } catch (e) { console.error(e); }
+  try { await loadMe(); if (me && me.active) await Promise.all([loadTypes(), loadSettings()]); } catch (e) { console.error(e); }
   applyLang();
   if (location.hash.includes('access_token') || location.hash.includes('error')) history.replaceState(null, '', location.pathname);
   await route();
