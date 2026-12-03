@@ -11,6 +11,7 @@ A phone-friendly web app for logging maintenance on air-quality analysers. It us
 - Log any other work: preventive maintenance, calibration, inspection
 - Move an analyser to another station or out to storage
 - See each analyser's full history
+- Keep manuals and documents (PDF, photos, Word, Excel) in a shared library, linked to device types
 
 ## Roles
 | Role | Can see | Can add / edit | Can approve members |

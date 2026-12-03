@@ -49,6 +49,12 @@ const TXT = {
     notFound: 'Δεν βρέθηκε.', nothingToCheck: 'Όλες οι συσκευές είναι ελεγμένες.',
     deviceType: 'Τύπος συσκευής', whichModel: 'Ποιο μοντέλο;', modelUnknown: 'Άγνωστο / δεν έχει οριστεί', deviceTypes: 'Τύποι συσκευών',
     addType: 'Νέος τύπος συσκευής', typeName: 'Όνομα τύπου', badgeLbl: 'Σύντομη ετικέτα', badgeHelp: 'Έως 8 χαρακτήρες. Εμφανίζεται στο σκούρο κουτάκι.', tb_device_types: 'τύπου συσκευής', serialOpt: 'Σειριακός αριθμός',
+    docs: 'Εγχειρίδια', docsSub: 'Εγχειρίδια και έγγραφα για τις συσκευές. Πατήστε ένα για να ανοίξει.', general: 'Γενικά',
+    uploadDoc: 'Ανέβασμα εγχειριδίου', docFile: 'Αρχείο', docFileHelp: 'PDF, φωτογραφία, Word ή Excel. Έως 50 MB.', docTitle: 'Τίτλος',
+    docFor: 'Για ποια συσκευή;', docModel: 'Μόνο για συγκεκριμένο μοντέλο', allModels: 'Όλα τα μοντέλα', noDocs: 'Δεν υπάρχουν εγχειρίδια ακόμα.',
+    docsForDevice: 'Εγχειρίδια', allDocs: 'Όλα τα εγχειρίδια', uploading: 'Ανέβασμα…', delete: 'Διαγραφή', tb_documents: 'εγχειριδίου',
+    errFileSize: 'Το αρχείο είναι πάνω από 50 MB.', errFileType: 'Αυτός ο τύπος αρχείου δεν επιτρέπεται. Χρησιμοποιήστε PDF, φωτογραφία, Word ή Excel.',
+    searchDocs: 'Αναζήτηση εγχειριδίου…',
     role_editor: 'Υπο-διαχειριστής', role_viewer: 'Επισκέπτης', approveEditor: 'Έγκριση ως Υπο-διαχειριστής', approveViewer: 'Έγκριση ως Επισκέπτης',
     roleHelp: 'Υπο-διαχειριστής: προσθέτει και αλλάζει τα πάντα, εκτός από την έγκριση μελών. Επισκέπτης: μόνο βλέπει.',
     viewOnly: 'Λειτουργία προβολής: μπορείτε να δείτε τα πάντα, αλλά όχι να κάνετε αλλαγές.',
@@ -103,6 +109,12 @@ const TXT = {
     notFound: 'Not found.', nothingToCheck: 'All devices are checked.',
     deviceType: 'Device type', whichModel: 'Which model?', modelUnknown: 'Unknown / not set', deviceTypes: 'Device types',
     addType: 'New device type', typeName: 'Type name', badgeLbl: 'Short label', badgeHelp: 'Up to 8 characters. Shown in the dark box.', tb_device_types: 'device type', serialOpt: 'Serial number',
+    docs: 'Manuals', docsSub: 'Manuals and documents for the devices. Tap one to open it.', general: 'General',
+    uploadDoc: 'Upload manual', docFile: 'File', docFileHelp: 'PDF, photo, Word or Excel. Up to 50 MB.', docTitle: 'Title',
+    docFor: 'Which device is it for?', docModel: 'Only for a specific model', allModels: 'All models', noDocs: 'No manuals yet.',
+    docsForDevice: 'Manuals', allDocs: 'All manuals', uploading: 'Uploading…', delete: 'Delete', tb_documents: 'manual',
+    errFileSize: 'The file is larger than 50 MB.', errFileType: 'This file type is not allowed. Use PDF, photo, Word or Excel.',
+    searchDocs: 'Search manuals…',
     role_editor: 'Sub-admin', role_viewer: 'Viewer', approveEditor: 'Approve as sub-admin', approveViewer: 'Approve as viewer',
     roleHelp: 'Sub-admin: adds and edits everything except approving members. Viewer: can only look.',
     viewOnly: 'View-only mode: you can see everything but cannot make changes.',
@@ -188,7 +200,7 @@ function renderMenu() {
   btn.hidden = !me; menu.hidden = true;
   if (!me) return;
   menu.innerHTML = `<div class="who">${esc(me.full_name)} · ${esc(t('role_' + me.role))}</div>
-    <a href="#">${t('home')}</a>${me.active ? `<a href="#changes">${t('changes')}</a>` : ''}${canEdit() ? `<a href="#models">${t('models')}</a>` : ''}${me.role === 'admin' && me.active ? `<a href="#admin">${t('admin')}</a>` : ''}
+    <a href="#">${t('home')}</a>${me.active ? `<a href="#docs">📚 ${t('docs')}</a><a href="#changes">${t('changes')}</a>` : ''}${canEdit() ? `<a href="#models">${t('models')}</a>` : ''}${me.role === 'admin' && me.active ? `<a href="#admin">${t('admin')}</a>` : ''}
     <button type="button" data-act="logout">${t('logout')}</button>`;
 }
 $('#menuBtn').onclick = () => { $('#menu').hidden = !$('#menu').hidden; };
@@ -222,10 +234,12 @@ const routes = [
   [/^s\/([\w-]+)\/edit$/, viewEditStation],
   [/^models$/, viewModels],
   [/^changes$/, viewChanges],
+  [/^docs$/, viewDocs],
+  [/^docs\/new(?:\/([\w-]+))?$/, viewUploadDoc],
   [/^admin$/, viewAdmin]
 ];
 // Screens that change data: viewers are sent back to the station list.
-const EDIT_ROUTES = [/\/add$/, /\/edit$/, /\/alarm$/, /\/work/, /\/move$/, /^new-station$/, /^models$/];
+const EDIT_ROUTES = [/\/add$/, /\/edit$/, /\/alarm$/, /\/work/, /\/move$/, /^new-station$/, /^models$/, /^docs\/new/];
 async function route() {
   window.scrollTo(0, 0);
   if (recovering) return viewNewPassword();
@@ -419,6 +433,8 @@ async function viewInstrument(id) {
     ].filter(Boolean))
   ].sort((a, b) => (b.d || '').localeCompare(a.d || ''));
 
+  const docs = await q(sb.from('documents').select('*').eq('device_type', inst.model.family).or(`model_id.is.null,model_id.eq.${inst.model_id}`).order('title'));
+  const urls = await signUrls(docs);
   app.innerHTML = `${backLink(current ? '#s/' + current.station.id : '#')}
     <div class="row">${badge(inst.model)}<div class="grow"><h1>${esc(devName(inst.model))}</h1>
     <p class="sub" style="margin:0">${serialText(inst.serial_number)} · ${esc(current ? current.station.name : t('toStorage'))}</p></div></div>
@@ -440,6 +456,9 @@ async function viewInstrument(id) {
       ${inst.notes ? `<dt>${t('notes')}</dt><dd>${esc(inst.notes)}</dd>` : ''}
     </dl></div>
     ${canEdit() ? `<div class="actions"><a class="btn light" href="#i/${id}/edit">✏️ ${t('edit')}</a><a class="btn light" href="#i/${id}/move">🚚 ${t('move')}</a></div>` : ''}
+    <h2>📚 ${t('docsForDevice')}</h2>
+    <div class="list">${docs.map(d => docCard(d, urls)).join('') || `<p class="empty">${t('noDocs')}</p>`}</div>
+    <div class="row" style="margin:10px 0 0">${canEdit() ? `<a class="small-btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#docs/new/${esc(inst.model.family)}">＋ ${t('uploadDoc')}</a>` : ''}<a class="small-btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#docs">${t('allDocs')}</a></div>
     <h2>${t('history')}</h2><div class="hist">${events.map(e => e.html).join('') || `<p class="empty">${t('noHistory')}</p>`}</div>`;
 }
 
@@ -631,11 +650,96 @@ async function viewAdmin() {
   });
 }
 
+/* ---------- Manuals library (private storage bucket "manuals") ---------- */
+const MAX_FILE = 50 * 1024 * 1024;
+const fmtSize = n => !n ? '' : n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+async function signUrls(docs) {
+  if (!docs.length) return {};
+  const { data, error } = await sb.storage.from('manuals').createSignedUrls(docs.map(d => d.file_path), 3600);
+  if (error) throw error;
+  return Object.fromEntries((data || []).map(x => [x.path, x.signedUrl]));
+}
+const docIcon = d => /pdf/.test(d.mime_type || '') ? '📕' : /image/.test(d.mime_type || '') ? '🖼️' : /sheet|excel/.test(d.mime_type || '') ? '📊' : '📄';
+function docCard(d, urls, models) {
+  const m = models && d.model_id ? models.find(x => x.id === d.model_id) : null;
+  return `<div class="card" style="align-items:center">
+    <a href="${esc(urls[d.file_path] || '#')}" target="_blank" rel="noopener" style="display:flex;gap:14px;align-items:center;flex:1;text-decoration:none;color:inherit">
+    <span style="font-size:30px">${docIcon(d)}</span><span class="main"><span class="t1">${esc(d.title)}</span>
+    <span class="t2">${m ? esc(modelLabel(m)) + ' · ' : ''}${esc(fmtSize(d.file_size))} · ${fmtDate(d.created_at)}</span></span></a>
+    ${me.role === 'admin' ? `<button class="small-btn red" data-deldoc="${d.id}" type="button">${t('delete')}</button>` : ''}</div>`;
+}
+async function viewDocs() {
+  const [docs, models] = await Promise.all([q(sb.from('documents').select('*').order('title')), q(sb.from('instrument_models').select('*'))]);
+  const urls = await signUrls(docs);
+  app.innerHTML = `${backLink('#')}<h1>📚 ${t('docs')}</h1><p class="sub">${t('docsSub')}</p>
+    ${canEdit() ? `<div class="actions" style="margin-top:0"><a class="btn wide" href="#docs/new">＋ ${t('uploadDoc')}</a></div>` : ''}
+    ${docs.length > 5 ? `<input class="search" id="search" type="search" placeholder="${esc(t('searchDocs'))}" autocomplete="off">` : ''}
+    <div id="docList"></div>`;
+  const draw = () => {
+    const s = ($('#search') ? $('#search').value : '').trim().toLowerCase();
+    const list = docs.filter(d => !s || [d.title, d.file_name, d.notes, d.device_type && typeOf(d.device_type).name].some(v => (v || '').toLowerCase().includes(s)));
+    const groups = [{ code: null, name: t('general') }, ...TYPES].map(ty => ({ ty, items: list.filter(d => (d.device_type || null) === ty.code) })).filter(g => g.items.length);
+    $('#docList').innerHTML = groups.map(g => `<h2>${g.ty.code ? badge({ family: g.ty.code }) + ' ' : ''}${esc(g.ty.name)}</h2><div class="list">${g.items.map(d => docCard(d, urls, models)).join('')}</div>`).join('')
+      || `<p class="empty">${docs.length ? t('noResults') : t('noDocs')}</p>`;
+    app.querySelectorAll('[data-deldoc]').forEach(b => b.onclick = async () => {
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = t('confirmReject'); return; }
+      const d = docs.find(x => x.id === b.dataset.deldoc);
+      try {
+        const { error } = await sb.storage.from('manuals').remove([d.file_path]); if (error) throw error;
+        await q(sb.from('documents').delete().eq('id', d.id));
+        toast(t('saved')); viewDocs();
+      } catch (e) { toast(errText(e), true); }
+    });
+  };
+  if ($('#search')) $('#search').oninput = draw;
+  draw();
+}
+async function viewUploadDoc(typeCode) {
+  const models = await q(sb.from('instrument_models').select('*'));
+  app.innerHTML = `${backLink(typeCode ? 'javascript:history.back()' : '#docs')}<h1>${t('uploadDoc')}</h1>
+    <form id="f" novalidate>
+      <label class="f">${t('docFile')} *<small>${t('docFileHelp')}</small>
+        <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.txt,.doc,.docx,.xls,.xlsx,.zip,application/pdf,image/*" style="min-height:54px;border:2px dashed var(--line);border-radius:12px;padding:12px;background:#fff;width:100%"></label>
+      <label class="f">${t('docTitle')} *<input type="text" name="title" autocomplete="off"></label>
+      <label class="f">${t('docFor')}<select name="dtype"><option value="">${t('general')}</option>${TYPES.map(ty => `<option value="${esc(ty.code)}"${ty.code === typeCode ? ' selected' : ''}>${esc(ty.name)}</option>`).join('')}</select></label>
+      <label class="f" id="mdl">${t('docModel')} <small>${t('optional')}</small><select name="model"></select></label>
+      <label class="f">${t('notes')} <small>${t('optional')}</small><textarea name="notes"></textarea></label>
+      <button class="btn green" type="submit">⬆ ${t('uploadDoc')}</button><a class="btn light" href="#docs">${t('cancel')}</a>
+    </form>`;
+  const f = $('#f');
+  const drawModels = () => {
+    const ms = models.filter(m => m.family === f.elements.dtype.value && !isGenericModel(m));
+    $('#mdl').hidden = !ms.length;
+    f.elements.model.innerHTML = `<option value="">${t('allModels')}</option>` + ms.map(m => `<option value="${m.id}">${esc(m.model_name)}</option>`).join('');
+  };
+  f.elements.dtype.onchange = drawModels; drawModels();
+  f.elements.file.onchange = () => { const file = f.elements.file.files[0]; if (file && !val(f, 'title')) f.elements.title.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '); };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const file = f.elements.file.files[0], title = val(f, 'title');
+    if (!file || !title) return formErr(f, t('errRequired'));
+    if (file.size > MAX_FILE) return formErr(f, t('errFileSize'));
+    submitting(f, async () => {
+      f.querySelector('button[type=submit]').textContent = t('uploading');
+      const dtype = f.elements.dtype.value || null;
+      const safe = file.name.normalize('NFD').replace(/[^\w.\-]+/g, '_').replace(/_+/g, '_').slice(-80) || 'file';
+      const path = `${dtype || 'general'}/${Date.now()}-${safe}`;
+      const up = await sb.storage.from('manuals').upload(path, file, { contentType: file.type || undefined, upsert: false });
+      if (up.error) {
+        const m = up.error.message || '';
+        throw Object.assign(new Error(/mime|type/i.test(m) ? t('errFileType') : /size|large/i.test(m) ? t('errFileSize') : errText(up.error)), { friendly: true });
+      }
+      await q(sb.from('documents').insert({ title, device_type: dtype, model_id: f.elements.model.value || null, file_path: path, file_name: file.name, file_size: file.size, mime_type: file.type || null, notes: val(f, 'notes') || null }));
+      toast(t('saved')); location.hash = 'docs';
+    });
+  };
+}
+
 /* ---------- Change log ---------- */
 const FIELD_LBL = { serial_number: 'serial', status: 'status', model_id: 'model', purchase_date: 'purchase', notes: 'notes', name: 'stationName', location: 'stationLoc',
   code: 'stationCode', model_name: 'modelName', installed_on: 'installedOn', removed_on: 'removedOnLbl', station_id: 'station', role: 'roleLbl', active: 'activeLbl',
   full_name: 'fullName', alarm_message: 'evAlarm', alarm_code: 'alarmCode', started_at: 'alarmWhen', resolved_at: 'resolvedAtLbl', root_cause: 'cause', solution: 'solution',
-  problem_description: 'alarmMore', badge: 'badgeLbl', family: 'deviceType', findings: 'found', work_performed: 'done', work_type: 'workType', performed_on: 'workDate', next_service_on: 'nextService' };
+  problem_description: 'alarmMore', badge: 'badgeLbl', family: 'deviceType', title: 'docTitle', device_type: 'deviceType', file_name: 'docFile', findings: 'found', work_performed: 'done', work_type: 'workType', performed_on: 'workDate', next_service_on: 'nextService' };
 const SKIP_FIELDS = ['id', 'created_at', 'user_id', 'instrument_id', 'technician_id', 'technician_name', 'reported_by', 'alarm_incident_id', 'email'];
 async function viewChanges() {
   const [rows, stations, models, insts] = await Promise.all([
@@ -649,7 +753,7 @@ async function viewChanges() {
   const fmtVal = (tbl, k, v) => {
     if (v === null || v === undefined || v === '') return t('notSet');
     if (k === 'model_id') { const m = models.find(x => x.id === v); return m ? `${fam(v)} · ${modelLabel(m)}` : '?'; }
-    if (k === 'station_id') return stName(v); if (k === 'family') return typeOf(v).name;
+    if (k === 'station_id') return stName(v); if (k === 'family' || k === 'device_type') return typeOf(v).name;
     if (k === 'status') return t((tbl === 'alarm_incidents' ? 'al_' : 'st_') + v);
     if (k === 'role') return t('role_' + v); if (k === 'work_type') return t('wt_' + v); if (k === 'active') return v ? t('yes') : t('no');
     if (/_at$/.test(k)) return fmtTime(v); if (/_on$|_date$/.test(k)) return fmtDate(v);
@@ -665,6 +769,7 @@ async function viewChanges() {
       case 'part_installations': return instLabel(d.instrument_id);
       case 'stations': return d.name; case 'instrument_models': return `${typeOf(d.family).name} · ${modelLabel(d)}`;
       case 'device_types': return d.name;
+      case 'documents': return `${d.title} (${d.file_name})`;
       case 'team_members': return d.full_name; case 'spare_parts': return d.part_number;
       default: return '';
     }

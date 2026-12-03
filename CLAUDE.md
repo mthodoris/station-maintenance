@@ -13,7 +13,8 @@ computer-savvy. Keep the UI simple: big buttons, few words, plain Greek.
 ## Data model (public schema)
 - `stations`, `device_types` (code, name, badge, sort_order), `instrument_models` (family → device_types.code),
   `instruments` (devices; serial optional but unique), `station_assignments` (open row = removed_on null; one open per device),
-  `alarm_incidents` → `maintenance_records` → `part_installations`, `spare_parts`, `team_members`, `audit_log`.
+  `alarm_incidents` → `maintenance_records` → `part_installations`, `spare_parts`, `team_members`, `audit_log`,
+  `documents` (manuals; files in the private Storage bucket `manuals`, 50 MB limit, opened via signed URLs).
 - The 38 original devices have placeholder serials like `xxxxx29` and status `unconfirmed`. These are real data; don't delete them.
 - Generic models are named "(δεν έχει οριστεί)" or "... (exact model unconfirmed)"; the app shows them as "Unknown".
 - RPCs (security invoker): `add_instrument_to_station`, `move_instrument`.
@@ -38,6 +39,9 @@ computer-savvy. Keep the UI simple: big buttons, few words, plain Greek.
 - Name test records `TEST-CLAUDE…`. Afterwards delete them, the apptest users, and their `audit_log` rows,
   with the `audit` triggers disabled during cleanup and re-enabled after. Confirm the counts match the original data.
 - Check every route has its view function; a missing function blanks the whole app.
+- Storage files can't be deleted with SQL: remove them through the Storage API (log in as the test admin, `DELETE /storage/v1/object/manuals`).
+- Playwright `setInputFiles` drops files whose *path* contains Greek; pass `{name, mimeType, buffer}` instead.
+- Before cleanup, check `audit_log` for real users' changes and never delete those.
 
 ## Git
 - Commit on `main` and push (`git -c push.negotiate=true push origin main`); Pages deploys from it.
